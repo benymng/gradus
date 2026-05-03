@@ -2,10 +2,7 @@ import { useState, useRef, useEffect, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Send, Zap, AlertCircle } from 'lucide-react'
 import { fetchWorkouts } from '@/lib/api'
-
-// Use VITE_WEBHOOK_URL env var (set in .env.local or Vercel). Falls back to the
-// default endpoint so the app still works without configuration.
-const WEBHOOK_URL = (import.meta.env.VITE_WEBHOOK_URL as string) ?? 'https://n8n.benjaminng.ca/webhook/workout-log'
+import { logWorkoutText } from '@/lib/workoutLog'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
@@ -47,12 +44,7 @@ export function QuickAddPage() {
     setStatus('loading')
     setErrorMsg('')
     try {
-      const res = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text.trim() }),
-      })
-      if (!res.ok) throw new Error(`Server responded ${res.status}`)
+      await logWorkoutText(text)
       setStatus('success')
       setText('')
       setShowSuggestions(false)

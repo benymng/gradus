@@ -96,9 +96,9 @@ export function QuickAddPage() {
         </div>
         <div
           className="w-10 h-10 rounded-xl flex items-center justify-center mt-0.5"
-          style={{ background: 'oklch(0.64 0.26 291 / 0.15)', border: '1px solid oklch(0.64 0.26 291 / 0.25)' }}
+          style={{ background: 'var(--primary-soft)', border: '1px solid var(--primary-border)' }}
         >
-          <Zap className="h-4.5 w-4.5" style={{ color: 'oklch(0.80 0.18 291)' }} />
+          <Zap className="h-4.5 w-4.5" style={{ color: 'var(--primary-strong)' }} />
         </div>
       </div>
 
@@ -107,12 +107,12 @@ export function QuickAddPage() {
         <div
           className="relative rounded-2xl overflow-hidden transition-all"
           style={{
-            background: 'oklch(0.11 0.011 278)',
-            border: `1.5px solid ${isError ? 'oklch(0.65 0.22 25 / 0.6)' : isSuccess ? 'oklch(0.72 0.18 155 / 0.6)' : 'oklch(1 0 0 / 10%)'}`,
+            background: 'var(--surface)',
+            border: `1.5px solid ${isError ? 'var(--danger-border)' : isSuccess ? 'var(--success-border)' : 'var(--input)'}`,
             boxShadow: isError
-              ? '0 0 0 3px oklch(0.65 0.22 25 / 0.08)'
+              ? '0 0 0 3px var(--danger-soft)'
               : isSuccess
-              ? '0 0 0 3px oklch(0.72 0.18 155 / 0.08)'
+              ? '0 0 0 3px var(--success-soft)'
               : 'none',
           }}
         >
@@ -136,7 +136,7 @@ export function QuickAddPage() {
             <p className="text-xs text-muted-foreground/60">
               Press <kbd
                 className="text-xs px-1 py-0.5 rounded"
-                style={{ background: 'oklch(1 0 0 / 8%)', fontFamily: 'monospace' }}
+                style={{ background: 'var(--input)', fontFamily: 'monospace' }}
               >↵</kbd> to log
             </p>
             <button
@@ -144,14 +144,15 @@ export function QuickAddPage() {
               disabled={!text.trim() || isLoading || isSuccess}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all active:scale-[0.96] disabled:opacity-40"
               style={{
-                background: isSuccess ? 'oklch(0.72 0.18 155 / 0.2)' : 'oklch(0.64 0.26 291)',
-                color: isSuccess ? 'oklch(0.72 0.18 155)' : 'oklch(0.07 0.012 278)',
+                background: isSuccess ? 'var(--success-soft)' : 'var(--primary)',
+                color: isSuccess ? 'var(--success)' : 'var(--primary-foreground)',
+                boxShadow: !isSuccess && text.trim() ? 'var(--button-shadow)' : 'none',
               }}
             >
               {isLoading ? (
                 <div
                   className="h-3.5 w-3.5 rounded-full border-2 border-t-transparent animate-spin"
-                  style={{ borderColor: 'oklch(0.07 0.012 278)', borderTopColor: 'transparent' }}
+                  style={{ borderColor: 'var(--primary-foreground)', borderTopColor: 'transparent' }}
                 />
               ) : isSuccess ? (
                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -168,9 +169,9 @@ export function QuickAddPage() {
           <div
             className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm"
             style={{
-              background: 'oklch(0.65 0.22 25 / 0.1)',
-              border: '1px solid oklch(0.65 0.22 25 / 0.25)',
-              color: 'oklch(0.75 0.18 25)',
+              background: 'var(--danger-soft)',
+              border: '1px solid var(--danger-border)',
+              color: 'var(--danger-fg)',
             }}
           >
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -183,9 +184,9 @@ export function QuickAddPage() {
           <div
             className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm"
             style={{
-              background: 'oklch(0.72 0.18 155 / 0.1)',
-              border: '1px solid oklch(0.72 0.18 155 / 0.25)',
-              color: 'oklch(0.72 0.18 155)',
+              background: 'var(--success-soft)',
+              border: '1px solid var(--success-border)',
+              color: 'var(--success)',
             }}
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -199,7 +200,7 @@ export function QuickAddPage() {
         <div className="mt-5">
           <p
             className="text-xs font-semibold uppercase tracking-widest mb-2.5"
-            style={{ color: 'oklch(0.52 0.014 278)', letterSpacing: '0.1em' }}
+            style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
           >
             {text.trim() ? 'Matching exercises' : 'Recent exercises'}
           </p>
@@ -210,13 +211,13 @@ export function QuickAddPage() {
                 onClick={() => applySuggestion(name)}
                 className="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all active:scale-[0.98] active:opacity-70"
                 style={{
-                  background: 'oklch(0.11 0.011 278)',
-                  border: '1px solid oklch(1 0 0 / 7%)',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
                 }}
               >
                 <div
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ background: 'oklch(0.64 0.26 291 / 0.6)' }}
+                  style={{ background: 'var(--primary)' }}
                 />
                 <span className="text-sm font-medium">{name}</span>
               </button>
@@ -229,7 +230,7 @@ export function QuickAddPage() {
       <div className="mt-6">
         <p
           className="text-xs font-semibold uppercase tracking-widest mb-2.5"
-          style={{ color: 'oklch(0.52 0.014 278)', letterSpacing: '0.1em' }}
+          style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
         >
           Format examples
         </p>
@@ -249,13 +250,13 @@ export function QuickAddPage() {
               }}
               className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-left transition-all active:opacity-70"
               style={{
-                background: 'oklch(0.09 0.010 278)',
-                border: '1px solid oklch(1 0 0 / 5%)',
+                background: 'var(--surface-subtle)',
+                border: '1px solid var(--surface-active)',
               }}
             >
               <span
                 className="text-xs font-mono tracking-tight"
-                style={{ color: 'oklch(0.52 0.014 278)' }}
+                style={{ color: 'var(--section-label)' }}
               >
                 {example}
               </span>

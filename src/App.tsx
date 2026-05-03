@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BottomNav } from '@/components/BottomNav'
@@ -18,11 +18,36 @@ const queryClient = new QueryClient({
   },
 })
 
+type Theme = 'dark' | 'light'
+
+function getInitialTheme(): Theme {
+  if (typeof window === 'undefined') return 'dark'
+
+  const saved = window.localStorage.getItem('gradus-theme')
+  if (saved === 'dark' || saved === 'light') return saved
+
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+}
+
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('gradus-theme', theme)
+  }, [theme])
+
+  function toggleTheme() {
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <div className="flex flex-col bg-background" style={{ height: '100vh', paddingTop: 'env(safe-area-inset-top)' }}>
+        <div
+          className="flex flex-col bg-background text-foreground"
+          style={{ height: '100vh', paddingTop: 'env(safe-area-inset-top)' }}
+        >
           <main className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>
             <Suspense fallback={null}>
               <Routes>
@@ -34,7 +59,7 @@ export default function App() {
               </Routes>
             </Suspense>
           </main>
-          <BottomNav />
+          <BottomNav theme={theme} onToggleTheme={toggleTheme} />
         </div>
       </BrowserRouter>
     </QueryClientProvider>

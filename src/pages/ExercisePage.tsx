@@ -33,7 +33,7 @@ export function ExercisePage() {
       <div className="flex items-center gap-1 -ml-2">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center justify-center rounded-xl transition-colors active:bg-white/5"
+          className="flex items-center justify-center rounded-xl transition-colors"
           style={{ minWidth: '44px', minHeight: '44px' }}
           aria-label="Go back"
         >
@@ -52,20 +52,20 @@ export function ExercisePage() {
         <div
           className="rounded-2xl p-5 relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, oklch(0.18 0.08 291) 0%, oklch(0.13 0.05 278) 100%)',
-            border: '1px solid oklch(0.64 0.26 291 / 0.3)',
+            background: 'var(--hero-gradient)',
+            border: '1px solid var(--primary-border)',
           }}
         >
           {/* Subtle radial glow */}
           <div
             className="absolute top-0 right-0 w-40 h-40 pointer-events-none"
             style={{
-              background: 'radial-gradient(circle at top right, oklch(0.64 0.26 291 / 0.12) 0%, transparent 70%)',
+              background: 'var(--hero-glow)',
             }}
           />
           <p
             className="text-xs font-bold uppercase tracking-widest mb-4 relative"
-            style={{ color: 'oklch(0.72 0.20 291)', letterSpacing: '0.12em' }}
+            style={{ color: 'var(--primary-strong)', letterSpacing: '0.12em' }}
           >
             Last Workout
           </p>
@@ -84,7 +84,7 @@ export function ExercisePage() {
                 >
                   {latest.weight}
                 </div>
-                <div className="text-sm mt-1" style={{ color: 'oklch(0.72 0.20 291)' }}>
+                <div className="text-sm mt-1" style={{ color: 'var(--primary-strong)' }}>
                   {latest.unit ?? 'lbs'}
                 </div>
               </div>
@@ -97,20 +97,20 @@ export function ExercisePage() {
                     fontFamily: "'Barlow Condensed', sans-serif",
                     fontWeight: 700,
                     fontSize: '32px',
-                    color: 'oklch(0.80 0.12 291)',
+                    color: 'var(--primary-strong)',
                   }}
                 >
                   ×{latest.reps}
                 </div>
-                <div className="text-xs mt-1" style={{ color: 'oklch(0.60 0.014 278)' }}>reps</div>
+                <div className="text-xs mt-1" style={{ color: 'var(--section-label)' }}>reps</div>
               </div>
             )}
             <div className="ml-auto text-right pb-0.5">
-              <div className="text-sm font-medium" style={{ color: 'oklch(0.72 0.014 278)' }}>
+              <div className="text-sm font-medium" style={{ color: 'var(--foreground)' }}>
                 {formatDate(latest.date)}
               </div>
               {latest.volume !== null && (
-                <div className="text-xs mt-0.5" style={{ color: 'oklch(0.52 0.014 278)' }}>
+                <div className="text-xs mt-0.5" style={{ color: 'var(--section-label)' }}>
                   {latest.volume} vol
                 </div>
               )}
@@ -120,8 +120,8 @@ export function ExercisePage() {
             <p
               className="text-xs mt-4 pt-3 relative"
               style={{
-                borderTop: '1px solid oklch(0.64 0.26 291 / 0.2)',
-                color: 'oklch(0.64 0.014 278)',
+                borderTop: '1px solid var(--primary-border)',
+                color: 'var(--muted-foreground)',
               }}
             >
               {latest.notes}
@@ -135,14 +135,14 @@ export function ExercisePage() {
         <div
           className="rounded-xl overflow-hidden"
           style={{
-            background: 'oklch(0.11 0.011 278)',
-            border: '1px solid oklch(1 0 0 / 7%)',
+            background: 'var(--surface)',
+            border: '1px solid var(--border)',
           }}
         >
           <CardHeader className="pb-2">
             <CardTitle
               className="text-xs font-bold uppercase tracking-widest"
-              style={{ color: 'oklch(0.52 0.014 278)', letterSpacing: '0.1em' }}
+              style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
             >
               Weight Over Time
             </CardTitle>
@@ -157,7 +157,7 @@ export function ExercisePage() {
       <div>
         <p
           className="text-xs font-bold uppercase tracking-widest mb-3"
-          style={{ color: 'oklch(0.52 0.014 278)', letterSpacing: '0.1em' }}
+          style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
         >
           History · {entries.length} {entries.length === 1 ? 'set' : 'sets'}
         </p>
@@ -167,8 +167,8 @@ export function ExercisePage() {
               key={entry.id}
               className="flex items-center justify-between rounded-xl px-4"
               style={{
-                background: 'oklch(0.11 0.011 278)',
-                border: '1px solid oklch(1 0 0 / 7%)',
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
                 minHeight: '52px',
               }}
             >
@@ -191,9 +191,9 @@ export function ExercisePage() {
                   <Badge
                     className="text-xs font-semibold"
                     style={{
-                      background: 'oklch(0.64 0.26 291 / 0.15)',
-                      color: 'oklch(0.80 0.18 291)',
-                      border: '1px solid oklch(0.64 0.26 291 / 0.25)',
+                      background: 'var(--primary-soft)',
+                      color: 'var(--primary-strong)',
+                      border: '1px solid var(--primary-border)',
                       padding: '1px 7px',
                     }}
                   >

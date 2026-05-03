@@ -31,21 +31,21 @@ function monthLabel(year: number, month: number) {
 }
 
 const TOOLTIP_STYLE = {
-  backgroundColor: 'oklch(0.14 0.008 280)',
-  border: '1px solid rgba(255,255,255,0.09)',
+  backgroundColor: 'var(--tooltip-bg)',
+  border: '1px solid var(--tooltip-border)',
   borderRadius: '10px',
-  color: 'oklch(0.97 0.005 280)',
+  color: 'var(--tooltip-fg)',
   fontSize: 12,
 }
 
 const SECTION_LABEL: React.CSSProperties = {
-  color: 'oklch(0.52 0.014 278)',
+  color: 'var(--section-label)',
   letterSpacing: '0.1em',
 }
 
 const CARD_STYLE = {
-  background: 'oklch(0.11 0.011 278)',
-  border: '1px solid oklch(1 0 0 / 7%)',
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
 }
 
 export function AnalyticsPage() {
@@ -133,7 +133,7 @@ export function AnalyticsPage() {
       <div className="flex flex-1 items-center justify-center min-h-[60vh]">
         <div
           className="h-8 w-8 rounded-full border-2 animate-spin"
-          style={{ borderColor: 'oklch(0.64 0.26 291)', borderTopColor: 'transparent' }}
+          style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
         />
       </div>
     )
@@ -170,7 +170,7 @@ export function AnalyticsPage() {
                     <div
                       key={i}
                       className="text-center"
-                      style={{ color: 'oklch(0.42 0.010 278)', fontSize: '9px', fontWeight: 600 }}
+                      style={{ color: 'var(--subtle-label)', fontSize: '9px', fontWeight: 600 }}
                     >
                       {d}
                     </div>
@@ -190,18 +190,18 @@ export function AnalyticsPage() {
                     let border = 'none'
 
                     if (isFuture) {
-                      bg = 'oklch(0.13 0.009 278)'
+                      bg = 'var(--calendar-future)'
                     } else if (isToday) {
-                      bg = count > 0 ? 'oklch(0.52 0.20 200)' : 'oklch(0.18 0.012 278)'
-                      border = '1.5px solid oklch(0.62 0.22 240)'
+                      bg = count > 0 ? 'var(--calendar-three)' : 'var(--calendar-today-empty)'
+                      border = '1.5px solid var(--calendar-today-border)'
                     } else if (count === 0) {
-                      bg = 'oklch(0.17 0.011 278)'
+                      bg = 'var(--calendar-empty)'
                     } else if (count === 1) {
-                      bg = 'oklch(0.58 0.22 140)'
+                      bg = 'var(--calendar-one)'
                     } else if (count === 2) {
-                      bg = 'oklch(0.60 0.19 168)'
+                      bg = 'var(--calendar-two)'
                     } else {
-                      bg = 'oklch(0.55 0.20 200)'
+                      bg = 'var(--calendar-three)'
                     }
 
                     return (
@@ -220,13 +220,13 @@ export function AnalyticsPage() {
         {/* Legend */}
         <div className="flex items-center gap-3 mt-3 flex-wrap">
           {[
-            { color: 'oklch(0.58 0.22 140)', label: '1 workout' },
-            { color: 'oklch(0.60 0.19 168)', label: '2 workouts' },
-            { color: 'oklch(0.55 0.20 200)', label: '3+ workouts' },
+            { color: 'var(--calendar-one)', label: '1 workout' },
+            { color: 'var(--calendar-two)', label: '2 workouts' },
+            { color: 'var(--calendar-three)', label: '3+ workouts' },
           ].map(({ color, label }) => (
             <div key={label} className="flex items-center gap-1.5">
               <div style={{ width: '9px', height: '9px', borderRadius: '2px', background: color }} />
-              <span className="text-xs" style={{ color: 'oklch(0.52 0.014 278)' }}>
+              <span className="text-xs" style={{ color: 'var(--section-label)' }}>
                 {label}
               </span>
             </div>
@@ -252,16 +252,16 @@ export function AnalyticsPage() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold truncate">{name}</p>
-                    <p className="text-xs mt-0.5" style={{ color: 'oklch(0.52 0.014 278)' }}>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--section-label)' }}>
                       {first} → {last} {unit}
                     </p>
                   </div>
                   <div
                     className="ml-3 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold"
                     style={{
-                      background: 'oklch(0.72 0.20 155 / 0.15)',
-                      color: 'oklch(0.72 0.20 155)',
-                      border: '1px solid oklch(0.72 0.20 155 / 0.3)',
+                      background: 'var(--success-soft)',
+                      color: 'var(--success)',
+                      border: '1px solid var(--success-border)',
                     }}
                   >
                     +{pctIncrease.toFixed(1)}%
@@ -270,30 +270,30 @@ export function AnalyticsPage() {
                 {/* Mini line chart */}
                 <ResponsiveContainer width="100%" height={120}>
                   <LineChart data={points} margin={{ top: 4, right: 10, bottom: 0, left: -24 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                     <XAxis
                       dataKey="date"
-                      tick={{ fill: 'oklch(0.48 0.010 280)', fontSize: 9 }}
+                      tick={{ fill: 'var(--chart-tick)', fontSize: 9 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: 'oklch(0.48 0.010 280)', fontSize: 9 }}
+                      tick={{ fill: 'var(--chart-tick)', fontSize: 9 }}
                       axisLine={false}
                       tickLine={false}
                       domain={['auto', 'auto']}
                     />
                     <Tooltip
                       contentStyle={TOOLTIP_STYLE}
-                      cursor={{ stroke: 'rgba(255,255,255,0.1)' }}
+                      cursor={{ stroke: 'var(--chart-grid)' }}
                       formatter={(v) => [`${v} ${unit}`, 'Max Weight']}
                     />
                     <Line
                       type="monotone"
                       dataKey="weight"
-                      stroke="oklch(0.72 0.20 155)"
+                      stroke="var(--success)"
                       strokeWidth={2}
-                      dot={{ fill: 'oklch(0.72 0.20 155)', r: 2.5, strokeWidth: 0 }}
+                      dot={{ fill: 'var(--success)', r: 2.5, strokeWidth: 0 }}
                       activeDot={{ r: 4, strokeWidth: 0 }}
                     />
                   </LineChart>
@@ -320,7 +320,7 @@ export function AnalyticsPage() {
             >
               <XAxis
                 type="number"
-                tick={{ fill: 'oklch(0.48 0.010 280)', fontSize: 10 }}
+                tick={{ fill: 'var(--chart-tick)', fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)}
@@ -328,17 +328,17 @@ export function AnalyticsPage() {
               <YAxis
                 type="category"
                 dataKey="name"
-                tick={{ fill: 'oklch(0.78 0.010 280)', fontSize: 11 }}
+                tick={{ fill: 'var(--foreground)', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
                 width={90}
               />
               <Tooltip
                 contentStyle={TOOLTIP_STYLE}
-                cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+                cursor={{ fill: 'var(--chart-grid)' }}
                 formatter={(v) => [`${Number(v).toLocaleString()} lbs`, 'Volume']}
               />
-              <Bar dataKey="volume" fill="oklch(0.64 0.26 291)" radius={[0, 4, 4, 0]} />
+              <Bar dataKey="volume" fill="var(--primary)" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

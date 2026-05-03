@@ -16,7 +16,7 @@ export function BottomNav() {
     <nav
       className="shrink-0 border-t border-border z-50"
       style={{
-        background: 'oklch(0.09 0.011 278 / 0.96)',
+        background: 'var(--nav-background)',
         backdropFilter: 'blur(20px) saturate(1.4)',
         WebkitBackdropFilter: 'blur(20px) saturate(1.4)',
         paddingBottom: 'env(safe-area-inset-bottom)',
@@ -31,6 +31,7 @@ export function BottomNav() {
               to={path}
               className={cn(
                 'flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors select-none',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 active ? 'text-primary' : 'text-muted-foreground',
               )}
               style={{ minHeight: '56px', paddingTop: '10px', paddingBottom: '10px' }}
@@ -40,7 +41,7 @@ export function BottomNav() {
                   <span
                     className="absolute inset-0 rounded-full"
                     style={{
-                      background: 'oklch(0.64 0.26 291 / 0.15)',
+                      background: 'var(--primary-soft)',
                       width: '40px',
                       height: '32px',
                       top: '50%',

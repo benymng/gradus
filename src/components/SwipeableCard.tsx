@@ -56,11 +56,11 @@ export function SwipeableCard({ children, onDelete }: SwipeableCardProps) {
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-all active:scale-95"
           style={{
             background: isDeleting
-              ? 'oklch(0.50 0.20 25)'
+              ? 'var(--danger-fg)'
               : deleteOpacity > 0.5
-                ? 'oklch(0.60 0.22 25)'
-                : 'oklch(0.70 0.18 25)',
-            color: 'oklch(0.98 0 0)',
+                ? 'var(--danger)'
+                : 'transparent',
+            color: 'white',
             opacity: deleteOpacity > 0.3 ? deleteOpacity : 0,
             transition: 'opacity 0.15s, background 0.15s',
           }}

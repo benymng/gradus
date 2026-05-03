@@ -26,6 +26,7 @@
 
 :root {
   --radius: 0.875rem;
+  color-scheme: dark;
 
   /* Core palette — deep charcoal with cool blue-violet tint */
   --background: oklch(0.07 0.012 278);
@@ -55,9 +56,106 @@
   --input: oklch(1 0 0 / 10%);
   --ring: oklch(0.64 0.26 291);
 
+  --surface: oklch(0.11 0.011 278);
+  --surface-subtle: oklch(0.09 0.010 278);
+  --surface-raised: oklch(0.13 0.011 278);
+  --surface-active: oklch(1 0 0 / 5%);
+  --section-label: oklch(0.52 0.014 278);
+  --subtle-label: oklch(0.42 0.010 278);
+  --nav-background: oklch(0.09 0.011 278 / 0.96);
+  --primary-soft: oklch(0.64 0.26 291 / 0.15);
+  --primary-border: oklch(0.64 0.26 291 / 0.25);
+  --primary-strong: oklch(0.80 0.18 291);
+  --hero-gradient: linear-gradient(135deg, oklch(0.18 0.08 291) 0%, oklch(0.13 0.05 278) 100%);
+  --hero-glow: radial-gradient(circle at top right, oklch(0.64 0.26 291 / 0.12) 0%, transparent 70%);
+  --chart-grid: oklch(1 0 0 / 6%);
+  --chart-tick: oklch(0.58 0.010 280);
+  --tooltip-bg: oklch(0.14 0.008 280);
+  --tooltip-border: oklch(1 0 0 / 9%);
+  --tooltip-fg: oklch(0.97 0.005 280);
+  --success: oklch(0.72 0.18 155);
+  --success-soft: oklch(0.72 0.18 155 / 0.12);
+  --success-border: oklch(0.72 0.18 155 / 0.28);
+  --warning: oklch(0.75 0.18 55);
+  --danger: oklch(0.65 0.22 25);
+  --danger-soft: oklch(0.65 0.22 25 / 0.10);
+  --danger-border: oklch(0.65 0.22 25 / 0.28);
+  --danger-fg: oklch(0.75 0.18 25);
+  --button-shadow: 0 12px 28px oklch(0 0 0 / 18%);
+
+  --calendar-empty: oklch(0.17 0.011 278);
+  --calendar-future: oklch(0.13 0.009 278);
+  --calendar-today-empty: oklch(0.18 0.012 278);
+  --calendar-today-border: oklch(0.62 0.22 240);
+  --calendar-one: oklch(0.58 0.22 140);
+  --calendar-two: oklch(0.60 0.19 168);
+  --calendar-three: oklch(0.55 0.20 200);
+
   /* Typography */
   --font-display: 'Barlow Condensed', system-ui, sans-serif;
   --font-body: 'Barlow', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --background: oklch(0.985 0.009 91);
+  --foreground: oklch(0.22 0.015 278);
+
+  --card: oklch(1 0.004 91);
+  --card-foreground: oklch(0.22 0.015 278);
+
+  --primary: oklch(0.56 0.23 291);
+  --primary-foreground: oklch(0.99 0.006 91);
+
+  --secondary: oklch(0.94 0.014 91);
+  --secondary-foreground: oklch(0.24 0.018 278);
+
+  --muted: oklch(0.94 0.014 91);
+  --muted-foreground: oklch(0.48 0.02 278);
+
+  --accent: oklch(0.93 0.025 291);
+  --accent-foreground: oklch(0.28 0.08 291);
+
+  --destructive: oklch(0.58 0.20 25);
+  --border: oklch(0.73 0.025 278 / 24%);
+  --input: oklch(0.73 0.025 278 / 28%);
+  --ring: oklch(0.56 0.23 291);
+
+  --surface: oklch(1 0.004 91);
+  --surface-subtle: oklch(0.965 0.011 91);
+  --surface-raised: oklch(0.975 0.012 91);
+  --surface-active: oklch(0.80 0.035 278 / 13%);
+  --section-label: oklch(0.46 0.032 278);
+  --subtle-label: oklch(0.58 0.026 278);
+  --nav-background: oklch(1 0.004 91 / 0.94);
+  --primary-soft: oklch(0.56 0.23 291 / 0.12);
+  --primary-border: oklch(0.56 0.23 291 / 0.24);
+  --primary-strong: oklch(0.44 0.20 291);
+  --hero-gradient: linear-gradient(135deg, oklch(0.96 0.036 300) 0%, oklch(0.99 0.018 91) 100%);
+  --hero-glow: radial-gradient(circle at top right, oklch(0.56 0.23 291 / 0.18) 0%, transparent 70%);
+  --chart-grid: oklch(0.62 0.025 278 / 18%);
+  --chart-tick: oklch(0.46 0.024 278);
+  --tooltip-bg: oklch(1 0.004 91);
+  --tooltip-border: oklch(0.70 0.03 278 / 28%);
+  --tooltip-fg: oklch(0.22 0.015 278);
+  --success: oklch(0.50 0.16 155);
+  --success-soft: oklch(0.50 0.16 155 / 0.10);
+  --success-border: oklch(0.50 0.16 155 / 0.24);
+  --warning: oklch(0.63 0.17 58);
+  --danger: oklch(0.56 0.19 25);
+  --danger-soft: oklch(0.56 0.19 25 / 0.10);
+  --danger-border: oklch(0.56 0.19 25 / 0.24);
+  --danger-fg: oklch(0.48 0.18 25);
+  --button-shadow: 0 12px 26px oklch(0.45 0.035 278 / 13%);
+
+  --calendar-empty: oklch(0.93 0.012 91);
+  --calendar-future: oklch(0.96 0.010 91);
+  --calendar-today-empty: oklch(0.91 0.022 278);
+  --calendar-today-border: oklch(0.52 0.19 240);
+  --calendar-one: oklch(0.66 0.18 142);
+  --calendar-two: oklch(0.62 0.16 170);
+  --calendar-three: oklch(0.56 0.17 205);
 }
 
 @utility pt-safe {
@@ -78,8 +176,8 @@ html {
 
 body {
   margin: 0;
-  background-color: oklch(0.07 0.012 278);
-  color: oklch(0.96 0.006 278);
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;

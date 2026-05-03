@@ -31,34 +31,34 @@ export function ProgressChart({ entries, metric }: ProgressChartProps) {
   return (
     <ResponsiveContainer width="100%" height={180}>
       <LineChart data={data} margin={{ top: 5, right: 10, bottom: 0, left: -20 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
         <XAxis
           dataKey="date"
-          tick={{ fill: 'oklch(0.58 0.010 280)', fontSize: 11 }}
+          tick={{ fill: 'var(--chart-tick)', fontSize: 11 }}
           axisLine={false}
           tickLine={false}
         />
         <YAxis
-          tick={{ fill: 'oklch(0.58 0.010 280)', fontSize: 11 }}
+          tick={{ fill: 'var(--chart-tick)', fontSize: 11 }}
           axisLine={false}
           tickLine={false}
         />
         <Tooltip
           contentStyle={{
-            backgroundColor: 'oklch(0.14 0.008 280)',
-            border: '1px solid rgba(255,255,255,0.09)',
+            backgroundColor: 'var(--tooltip-bg)',
+            border: '1px solid var(--tooltip-border)',
             borderRadius: '10px',
-            color: 'oklch(0.97 0.005 280)',
+            color: 'var(--tooltip-fg)',
             fontSize: 13,
           }}
-          cursor={{ stroke: 'rgba(255,255,255,0.1)' }}
+          cursor={{ stroke: 'var(--chart-grid)' }}
         />
         <Line
           type="monotone"
           dataKey="value"
-          stroke="oklch(0.68 0.22 293)"
+          stroke="var(--primary)"
           strokeWidth={2.5}
-          dot={{ fill: 'oklch(0.68 0.22 293)', r: 3, strokeWidth: 0 }}
+          dot={{ fill: 'var(--primary)', r: 3, strokeWidth: 0 }}
           activeDot={{ r: 5, strokeWidth: 0 }}
         />
       </LineChart>

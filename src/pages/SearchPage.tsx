@@ -25,8 +25,8 @@ export function SearchPage() {
       <div
         className="shrink-0 px-4 pt-4 pb-3"
         style={{
-          background: 'oklch(0.07 0.012 278)',
-          borderBottom: '1px solid oklch(1 0 0 / 6%)',
+          background: 'var(--background)',
+          borderBottom: '1px solid var(--border)',
           position: 'sticky',
           top: 0,
           zIndex: 10,
@@ -41,7 +41,7 @@ export function SearchPage() {
         <div className="relative">
           <Search
             className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none"
-            style={{ color: 'oklch(0.52 0.014 278)' }}
+            style={{ color: 'var(--section-label)' }}
           />
           <input
             placeholder="Search exercises…"
@@ -49,8 +49,8 @@ export function SearchPage() {
             onChange={(e) => setQuery(e.target.value)}
             className="w-full pl-10 pr-4 text-sm outline-none placeholder:text-muted-foreground"
             style={{
-              background: 'oklch(0.13 0.011 278)',
-              border: '1px solid oklch(1 0 0 / 8%)',
+              background: 'var(--surface-raised)',
+              border: '1px solid var(--input)',
               borderRadius: '0.75rem',
               height: '44px',
               color: 'inherit',
@@ -59,10 +59,10 @@ export function SearchPage() {
               transition: 'border-color 0.15s',
             }}
             onFocus={(e) => {
-              e.currentTarget.style.borderColor = 'oklch(0.64 0.26 291 / 0.5)'
+              e.currentTarget.style.borderColor = 'var(--primary-border)'
             }}
             onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'oklch(1 0 0 / 8%)'
+              e.currentTarget.style.borderColor = 'var(--input)'
             }}
           />
         </div>
@@ -74,7 +74,7 @@ export function SearchPage() {
           <div className="flex justify-center py-16">
             <div
               className="h-7 w-7 rounded-full border-2 border-t-transparent animate-spin"
-              style={{ borderColor: 'oklch(0.64 0.26 291)', borderTopColor: 'transparent' }}
+              style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
             />
           </div>
         ) : (
@@ -82,7 +82,7 @@ export function SearchPage() {
             {filtered.length > 0 && (
               <p
                 className="text-xs font-semibold uppercase tracking-widest mb-2 ml-0.5"
-                style={{ color: 'oklch(0.52 0.014 278)', letterSpacing: '0.1em' }}
+                style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
               >
                 {query ? `${filtered.length} result${filtered.length !== 1 ? 's' : ''}` : `${filtered.length} exercises`}
               </p>
@@ -92,14 +92,14 @@ export function SearchPage() {
                 <div
                   className="flex items-center justify-between rounded-xl px-4 transition-all active:scale-[0.98] active:opacity-70"
                   style={{
-                    background: 'oklch(0.11 0.011 278)',
-                    border: '1px solid oklch(1 0 0 / 7%)',
+                    background: 'var(--surface)',
+                    border: '1px solid var(--border)',
                     minHeight: '56px',
                   }}
                 >
                   <div className="min-w-0 flex-1 py-3">
                     <p className="font-medium text-sm truncate leading-tight">{summary.name}</p>
-                    <p className="text-xs mt-0.5" style={{ color: 'oklch(0.52 0.014 278)' }}>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--section-label)' }}>
                       {formatDate(summary.lastDate)} ·{' '}
                       {summary.lastReps !== null
                         ? `${summary.lastReps} ${summary.lastReps === 1 ? 'rep' : 'reps'}`
@@ -119,9 +119,9 @@ export function SearchPage() {
                       <Badge
                         className="text-xs font-semibold"
                         style={{
-                          background: 'oklch(0.64 0.26 291 / 0.15)',
-                          color: 'oklch(0.80 0.18 291)',
-                          border: '1px solid oklch(0.64 0.26 291 / 0.25)',
+                          background: 'var(--primary-soft)',
+                          color: 'var(--primary-strong)',
+                          border: '1px solid var(--primary-border)',
                           padding: '1px 7px',
                         }}
                       >

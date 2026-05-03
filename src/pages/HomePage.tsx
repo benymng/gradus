@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Dumbbell, TrendingUp, Flame, RefreshCw, ChevronRight } from 'lucide-react'
+import { Dumbbell, TrendingUp, Flame, RefreshCw, ChevronRight, Moon, Sun } from 'lucide-react'
 import { fetchWorkouts, deleteWorkout } from '@/lib/api'
 import { formatDate } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
@@ -9,9 +9,15 @@ import { Badge } from '@/components/ui/badge'
 import { SwipeableCard } from '@/components/SwipeableCard'
 import type { WorkoutEntry } from '@/lib/types'
 
-export function HomePage() {
+interface HomePageProps {
+  theme: 'dark' | 'light'
+  onToggleTheme: () => void
+}
+
+export function HomePage({ theme, onToggleTheme }: HomePageProps) {
   const queryClient = useQueryClient()
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const ThemeIcon = theme === 'dark' ? Sun : Moon
   const { data: workouts = [], isLoading, error } = useQuery({
     queryKey: ['workouts'],
     queryFn: () => fetchWorkouts(),
@@ -73,7 +79,7 @@ export function HomePage() {
         <div className="flex flex-col items-center gap-3">
           <div
             className="h-8 w-8 rounded-full border-2 border-t-transparent animate-spin"
-            style={{ borderColor: 'oklch(0.64 0.26 291)', borderTopColor: 'transparent' }}
+            style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
           />
           <p className="text-sm text-muted-foreground tracking-wide">Loading…</p>
         </div>
@@ -84,8 +90,8 @@ export function HomePage() {
   if (error) {
     return (
       <div className="flex flex-1 items-center justify-center min-h-[60vh] p-6">
-        <Card className="p-6 text-center w-full max-w-sm" style={{ borderColor: 'oklch(0.65 0.22 25 / 0.3)', background: 'oklch(0.65 0.22 25 / 0.08)' }}>
-          <p className="text-sm font-semibold mb-1" style={{ color: 'oklch(0.75 0.18 25)' }}>Connection error</p>
+        <Card className="p-6 text-center w-full max-w-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-soft)' }}>
+          <p className="text-sm font-semibold mb-1" style={{ color: 'var(--danger-fg)' }}>Connection error</p>
           <p className="text-xs text-muted-foreground">
             Check your Notion API token and database ID in Vercel environment variables.
           </p>
@@ -113,33 +119,52 @@ export function HomePage() {
             })}
           </p>
         </div>
-        <button
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-          className="text-muted-foreground p-2 -mr-1 mt-0.5 rounded-full transition-colors active:bg-white/5 disabled:opacity-40"
-          style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-          aria-label="Refresh"
-        >
-          <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-        </button>
+        <div className="flex items-center gap-1 mt-0.5 -mr-1">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="text-muted-foreground p-2 rounded-full transition-colors active:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{
+              minWidth: '44px',
+              minHeight: '44px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'var(--surface-subtle)',
+              border: '1px solid var(--border)',
+            }}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          >
+            <ThemeIcon className="h-4.5 w-4.5" />
+          </button>
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="text-muted-foreground p-2 rounded-full transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label="Refresh"
+          >
+            <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-2.5">
         <StatCard
-          icon={<TrendingUp className="h-3.5 w-3.5" style={{ color: 'oklch(0.72 0.18 155)' }} />}
+          icon={<TrendingUp className="h-3.5 w-3.5" style={{ color: 'var(--success)' }} />}
           value={formatPercentChange(averageWeightChange)}
           label="avg wt"
           delay="0ms"
         />
         <StatCard
-          icon={<Flame className="h-3.5 w-3.5" style={{ color: 'oklch(0.75 0.18 55)' }} />}
+          icon={<Flame className="h-3.5 w-3.5" style={{ color: 'var(--warning)' }} />}
           value={uniqueDays}
           label="days"
           delay="60ms"
         />
         <StatCard
-          icon={<Dumbbell className="h-3.5 w-3.5" style={{ color: 'oklch(0.64 0.26 291)' }} />}
+          icon={<Dumbbell className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />}
           value={formatPercentChange(volumeChange)}
           label="volume"
           delay="120ms"
@@ -150,7 +175,7 @@ export function HomePage() {
       <div>
         <p
           className="text-xs font-semibold uppercase tracking-widest mb-3"
-          style={{ color: 'oklch(0.52 0.014 278)', letterSpacing: '0.1em' }}
+          style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
         >
           Recent Activity
         </p>
@@ -159,7 +184,7 @@ export function HomePage() {
             <div key={date}>
               <p
                 className="text-xs font-semibold mb-2 ml-0.5"
-                style={{ color: 'oklch(0.52 0.014 278)' }}
+                style={{ color: 'var(--section-label)' }}
               >
                 {formatDate(date)}
               </p>
@@ -173,8 +198,8 @@ export function HomePage() {
                       <div
                         className="flex items-center justify-between rounded-xl px-4 transition-all active:scale-[0.98] active:opacity-70"
                         style={{
-                          background: 'oklch(0.11 0.011 278)',
-                          border: '1px solid oklch(1 0 0 / 7%)',
+                          background: 'var(--surface)',
+                          border: '1px solid var(--border)',
                           minHeight: '52px',
                         }}
                       >
@@ -199,9 +224,9 @@ export function HomePage() {
                             <Badge
                               className="text-xs font-semibold"
                               style={{
-                                background: 'oklch(0.64 0.26 291 / 0.15)',
-                                color: 'oklch(0.80 0.18 291)',
-                                border: '1px solid oklch(0.64 0.26 291 / 0.25)',
+                                background: 'var(--primary-soft)',
+                                color: 'var(--primary-strong)',
+                                border: '1px solid var(--primary-border)',
                                 padding: '1px 7px',
                               }}
                             >
@@ -224,7 +249,7 @@ export function HomePage() {
             <div className="flex flex-col items-center py-14 gap-3">
               <div
                 className="w-12 h-12 rounded-2xl flex items-center justify-center"
-                style={{ background: 'oklch(0.17 0.012 278)' }}
+                style={{ background: 'var(--secondary)' }}
               >
                 <Dumbbell className="h-5 w-5 text-muted-foreground" />
               </div>
@@ -310,8 +335,8 @@ function StatCard({
     <div
       className="flex flex-col gap-1.5 rounded-xl p-3"
       style={{
-        background: 'oklch(0.11 0.011 278)',
-        border: '1px solid oklch(1 0 0 / 7%)',
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
       }}
     >
       <div className="flex items-center justify-between">
@@ -329,7 +354,7 @@ function StatCard({
       </div>
       <div
         className="text-xs font-medium uppercase tracking-wider"
-        style={{ color: 'oklch(0.52 0.014 278)', letterSpacing: '0.06em' }}
+        style={{ color: 'var(--section-label)', letterSpacing: '0.06em' }}
       >
         {label}
       </div>

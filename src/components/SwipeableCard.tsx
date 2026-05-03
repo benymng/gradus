@@ -59,7 +59,7 @@ export function SwipeableCard({ children, onDelete }: SwipeableCardProps) {
               ? 'var(--danger-fg)'
               : deleteOpacity > 0.5
                 ? 'var(--danger)'
-                : 'var(--danger-fg)',
+                : 'transparent',
             color: 'white',
             opacity: deleteOpacity > 0.3 ? deleteOpacity : 0,
             transition: 'opacity 0.15s, background 0.15s',

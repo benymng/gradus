@@ -18,7 +18,8 @@ interface BottomNavProps {
 
 export function BottomNav({ theme, onToggleTheme }: BottomNavProps) {
   const location = useLocation()
-  const ThemeIcon = theme === 'dark' ? Moon : Sun
+  // Show the icon for the theme you will SWITCH TO (not the current theme)
+  const ThemeIcon = theme === 'dark' ? Sun : Moon
 
   return (
     <nav

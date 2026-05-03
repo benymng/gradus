@@ -3,7 +3,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Send, Zap, AlertCircle } from 'lucide-react'
 import { fetchWorkouts } from '@/lib/api'
 
-const WEBHOOK_URL = 'https://n8n.benjaminng.ca/webhook/workout-log'
+// Use VITE_WEBHOOK_URL env var (set in .env.local or Vercel). Falls back to the
+// default endpoint so the app still works without configuration.
+const WEBHOOK_URL = (import.meta.env.VITE_WEBHOOK_URL as string) ?? 'https://n8n.benjaminng.ca/webhook/workout-log'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
@@ -159,7 +161,7 @@ export function QuickAddPage() {
               ) : (
                 <Send className="h-3.5 w-3.5" />
               )}
-              <span>{isLoading ? 'Logging…' : isSuccess ? 'Logged!' : 'Log'}</span>
+              {isLoading ? 'Logging…' : isSuccess ? 'Logged!' : 'Log'}
             </button>
           </div>
         </div>
@@ -167,102 +169,46 @@ export function QuickAddPage() {
         {/* Error message */}
         {isError && (
           <div
-            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm"
-            style={{
-              background: 'var(--danger-soft)',
-              border: '1px solid var(--danger-border)',
-              color: 'var(--danger-fg)',
-            }}
+            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm"
+            style={{ background: 'var(--danger-soft)', color: 'var(--danger-fg)', border: '1px solid var(--danger-border)' }}
           >
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{errorMsg || 'Failed to log workout. Try again.'}</span>
+            {errorMsg || 'Failed to log workout. Try again.'}
           </div>
         )}
 
-        {/* Success message */}
-        {isSuccess && (
-          <div
-            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm"
-            style={{
-              background: 'var(--success-soft)',
-              border: '1px solid var(--success-border)',
-              color: 'var(--success)',
-            }}
-          >
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>Workout logged successfully!</span>
-          </div>
-        )}
-      </div>
-
-      {/* Suggestions */}
-      {showSuggestions && suggestions.length > 0 && !isSuccess && (
-        <div className="mt-5">
-          <p
-            className="text-xs font-semibold uppercase tracking-widest mb-2.5"
-            style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
-          >
-            {text.trim() ? 'Matching exercises' : 'Recent exercises'}
-          </p>
-          <div className="flex flex-col gap-1.5">
-            {suggestions.map((name) => (
-              <button
-                key={name}
-                onClick={() => applySuggestion(name)}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all active:scale-[0.98] active:opacity-70"
-                style={{
-                  background: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                <div
-                  className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ background: 'var(--primary)' }}
-                />
-                <span className="text-sm font-medium">{name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Format hint */}
-      <div className="mt-6">
-        <p
-          className="text-xs font-semibold uppercase tracking-widest mb-2.5"
-          style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
-        >
-          Format examples
-        </p>
-        <div className="flex flex-col gap-2">
-          {[
-            'bench press 135 lbs 8 reps',
-            'squat 225 lbs 5 reps',
-            'pull ups 12 reps',
-            'deadlift 315 lbs 3 reps',
-          ].map((example) => (
-            <button
-              key={example}
-              onClick={() => {
-                setText(example)
-                setShowSuggestions(false)
-                inputRef.current?.focus()
-              }}
-              className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-left transition-all active:opacity-70"
-              style={{
-                background: 'var(--surface-subtle)',
-                border: '1px solid var(--surface-active)',
-              }}
+        {/* Suggestions */}
+        {showSuggestions && suggestions.length > 0 && !isSuccess && (
+          <div className="flex flex-col gap-1">
+            <p
+              className="text-xs font-semibold uppercase tracking-widest ml-0.5"
+              style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
             >
-              <span
-                className="text-xs font-mono tracking-tight"
-                style={{ color: 'var(--section-label)' }}
-              >
-                {example}
-              </span>
-            </button>
-          ))}
-        </div>
+              Exercises
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {suggestions.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => applySuggestion(name)}
+                  className="px-3 py-1.5 rounded-lg text-sm transition-all active:scale-[0.97] opacity-70"
+                  style={{
+                    background: 'var(--surface-subtle)',
+                    border: '1px solid var(--surface-active)',
+                  }}
+                >
+                  <span
+                    className="text-xs font-mono tracking-tight"
+                    style={{ color: 'var(--section-label)' }}
+                  >
+                    {name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

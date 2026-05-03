@@ -14,7 +14,8 @@ import {
 import { fetchWorkouts } from '@/lib/api'
 import { Card } from '@/components/ui/card'
 
-const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+// Use unambiguous day-of-week abbreviations (Tu/Th instead of T/T)
+const DOW = ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'Sa']
 
 function buildMonthCells(year: number, month: number): (number | null)[] {
   const firstDow = new Date(year, month, 1).getDay()
@@ -176,38 +177,34 @@ export function AnalyticsPage() {
                     </div>
                   ))}
                 </div>
-                {/* Day cells */}
+                {/* Calendar cells */}
                 <div className="grid grid-cols-7 gap-[3px]">
                   {cells.map((day, i) => {
-                    if (day === null) return <div key={i} style={{ height: '14px' }} />
-
+                    if (day === null) {
+                      return <div key={i} />
+                    }
                     const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
                     const count = workoutsByDate[dateStr] ?? 0
                     const isToday = dateStr === todayStr
                     const isFuture = dateStr > todayStr
 
-                    let bg: string
-                    let border = 'none'
-
-                    if (isFuture) {
-                      bg = 'var(--calendar-future)'
-                    } else if (isToday) {
-                      bg = count > 0 ? 'var(--calendar-three)' : 'var(--calendar-today-empty)'
-                      border = '1.5px solid var(--calendar-today-border)'
-                    } else if (count === 0) {
-                      bg = 'var(--calendar-empty)'
-                    } else if (count === 1) {
-                      bg = 'var(--calendar-one)'
-                    } else if (count === 2) {
-                      bg = 'var(--calendar-two)'
-                    } else {
-                      bg = 'var(--calendar-three)'
-                    }
+                    let bg = 'var(--calendar-empty)'
+                    if (isFuture) bg = 'var(--calendar-future)'
+                    else if (count >= 3) bg = 'var(--calendar-three)'
+                    else if (count === 2) bg = 'var(--calendar-two)'
+                    else if (count === 1) bg = 'var(--calendar-one)'
+                    else if (isToday) bg = 'var(--calendar-today-empty)'
 
                     return (
                       <div
                         key={i}
-                        style={{ height: '14px', borderRadius: '3px', background: bg, border }}
+                        title={`${dateStr}: ${count} workout${count !== 1 ? 's' : ''}`}
+                        style={{
+                          background: bg,
+                          border: isToday ? '1px solid var(--calendar-today-border)' : '1px solid transparent',
+                          borderRadius: '3px',
+                          aspectRatio: '1',
+                        }}
                       />
                     )
                   })}
@@ -218,117 +215,88 @@ export function AnalyticsPage() {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-3 mt-3 flex-wrap">
-          {[
-            { color: 'var(--calendar-one)', label: '1 workout' },
-            { color: 'var(--calendar-two)', label: '2 workouts' },
-            { color: 'var(--calendar-three)', label: '3+ workouts' },
-          ].map(({ color, label }) => (
-            <div key={label} className="flex items-center gap-1.5">
-              <div style={{ width: '9px', height: '9px', borderRadius: '2px', background: color }} />
-              <span className="text-xs" style={{ color: 'var(--section-label)' }}>
-                {label}
-              </span>
-            </div>
+        <div className="flex items-center gap-2 mt-3">
+          <span style={{ color: 'var(--subtle-label)', fontSize: '10px' }}>Less</span>
+          {['var(--calendar-empty)', 'var(--calendar-one)', 'var(--calendar-two)', 'var(--calendar-three)'].map((bg, i) => (
+            <div
+              key={i}
+              style={{ background: bg, width: '10px', height: '10px', borderRadius: '2px' }}
+            />
           ))}
+          <span style={{ color: 'var(--subtle-label)', fontSize: '10px' }}>More</span>
         </div>
       </Card>
 
-      {/* ── Strength Progression ── */}
-      <Card style={CARD_STYLE} className="p-4">
-        <p className="text-xs font-semibold uppercase tracking-widest mb-1" style={SECTION_LABEL}>
-          Strength Progression
-        </p>
-        <p className="text-xs text-muted-foreground mb-4">Top 3 most improved exercises</p>
-        {topProgressors.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-8">
-            Need 2+ sessions per exercise to show progression
+      {/* ── Top Progressors ── */}
+      {topProgressors.length > 0 && (
+        <Card style={CARD_STYLE} className="p-4">
+          <p className="text-xs font-semibold uppercase tracking-widest mb-4" style={SECTION_LABEL}>
+            Most Improved
           </p>
-        ) : (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-5">
             {topProgressors.map(({ name, pctIncrease, points, unit, first, last }) => (
               <div key={name}>
-                {/* Exercise header */}
-                <div className="flex items-center justify-between mb-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold truncate">{name}</p>
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--section-label)' }}>
-                      {first} → {last} {unit}
-                    </p>
-                  </div>
-                  <div
-                    className="ml-3 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold"
-                    style={{
-                      background: 'var(--success-soft)',
-                      color: 'var(--success)',
-                      border: '1px solid var(--success-border)',
-                    }}
+                <div className="flex items-baseline justify-between mb-2">
+                  <span className="text-sm font-semibold truncate max-w-[55%]">{name}</span>
+                  <span
+                    className="text-sm font-bold"
+                    style={{ color: 'var(--success)', fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
                   >
-                    +{pctIncrease.toFixed(1)}%
-                  </div>
+                    +{pctIncrease.toFixed(0)}%
+                  </span>
                 </div>
-                {/* Mini line chart */}
-                <ResponsiveContainer width="100%" height={120}>
-                  <LineChart data={points} margin={{ top: 4, right: 10, bottom: 0, left: -24 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                    <XAxis
-                      dataKey="date"
-                      tick={{ fill: 'var(--chart-tick)', fontSize: 9 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fill: 'var(--chart-tick)', fontSize: 9 }}
-                      axisLine={false}
-                      tickLine={false}
-                      domain={['auto', 'auto']}
-                    />
-                    <Tooltip
-                      contentStyle={TOOLTIP_STYLE}
-                      cursor={{ stroke: 'var(--chart-grid)' }}
-                      formatter={(v) => [`${v} ${unit}`, 'Max Weight']}
-                    />
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-xs" style={{ color: 'var(--section-label)' }}>
+                    {first} → {last} {unit}
+                  </span>
+                </div>
+                <ResponsiveContainer width="100%" height={60}>
+                  <LineChart data={points} margin={{ top: 2, right: 4, bottom: 0, left: -30 }}>
+                    <YAxis tick={false} axisLine={false} tickLine={false} domain={['auto', 'auto']} />
                     <Line
                       type="monotone"
                       dataKey="weight"
                       stroke="var(--success)"
                       strokeWidth={2}
-                      dot={{ fill: 'var(--success)', r: 2.5, strokeWidth: 0 }}
-                      activeDot={{ r: 4, strokeWidth: 0 }}
+                      dot={false}
+                      activeDot={{ r: 3, strokeWidth: 0 }}
+                    />
+                    <Tooltip
+                      contentStyle={TOOLTIP_STYLE}
+                      cursor={{ stroke: 'var(--chart-grid)' }}
+                      formatter={(v) => [`${v} ${unit}`, 'Weight']}
                     />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
             ))}
           </div>
-        )}
-      </Card>
+        </Card>
+      )}
 
       {/* ── Volume by Exercise ── */}
-      <Card style={CARD_STYLE} className="p-4">
-        <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={SECTION_LABEL}>
-          Total Volume by Exercise
-        </p>
-        {volumeByExercise.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-8">No volume data yet</p>
-        ) : (
-          <ResponsiveContainer width="100%" height={volumeByExercise.length * 34 + 10}>
+      {volumeByExercise.length > 0 && (
+        <Card style={CARD_STYLE} className="p-4">
+          <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={SECTION_LABEL}>
+            Volume by Exercise
+          </p>
+          <ResponsiveContainer width="100%" height={Math.max(volumeByExercise.length * 32, 120)}>
             <BarChart
               data={volumeByExercise}
               layout="vertical"
-              margin={{ top: 0, right: 12, bottom: 0, left: 0 }}
+              margin={{ top: 0, right: 10, bottom: 0, left: 0 }}
             >
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" horizontal={false} />
               <XAxis
                 type="number"
-                tick={{ fill: 'var(--chart-tick)', fontSize: 10 }}
+                tick={{ fill: 'var(--chart-tick)', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)}
               />
               <YAxis
                 type="category"
                 dataKey="name"
-                tick={{ fill: 'var(--foreground)', fontSize: 11 }}
+                tick={{ fill: 'var(--chart-tick)', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
                 width={90}
@@ -341,8 +309,8 @@ export function AnalyticsPage() {
               <Bar dataKey="volume" fill="var(--primary)" radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        )}
-      </Card>
+        </Card>
+      )}
     </div>
   )
 }

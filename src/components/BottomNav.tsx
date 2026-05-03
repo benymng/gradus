@@ -1,8 +1,6 @@
-import { Home, Search, PlusCircle, BarChart2, Moon, Sun } from 'lucide-react'
+import { Home, Search, PlusCircle, BarChart2 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-
-type Theme = 'dark' | 'light'
 
 const tabs = [
   { path: '/', label: 'Home', Icon: Home },
@@ -11,15 +9,8 @@ const tabs = [
   { path: '/add', label: 'Add', Icon: PlusCircle },
 ]
 
-interface BottomNavProps {
-  theme: Theme
-  onToggleTheme: () => void
-}
-
-export function BottomNav({ theme, onToggleTheme }: BottomNavProps) {
+export function BottomNav() {
   const location = useLocation()
-  // Show the icon for the theme you will SWITCH TO (not the current theme)
-  const ThemeIcon = theme === 'dark' ? Sun : Moon
 
   return (
     <nav
@@ -65,29 +56,6 @@ export function BottomNav({ theme, onToggleTheme }: BottomNavProps) {
             </Link>
           )
         })}
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          className="group flex flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors select-none active:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          style={{ minHeight: '56px', paddingTop: '10px', paddingBottom: '10px' }}
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-        >
-          <div className="relative flex items-center justify-center">
-            <span
-              className="absolute rounded-full opacity-0 transition-opacity group-active:opacity-100"
-              style={{
-                background: 'var(--primary-soft)',
-                width: '40px',
-                height: '32px',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-              }}
-            />
-            <ThemeIcon className="relative h-5 w-5" strokeWidth={1.9} />
-          </div>
-          <span className="tracking-wide">Theme</span>
-        </button>
       </div>
     </nav>
   )

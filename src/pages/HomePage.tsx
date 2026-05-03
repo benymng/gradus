@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Dumbbell, TrendingUp, Flame, RefreshCw, ChevronRight } from 'lucide-react'
+import { Dumbbell, TrendingUp, Flame, RefreshCw, ChevronRight, Moon, Sun } from 'lucide-react'
 import { fetchWorkouts, deleteWorkout } from '@/lib/api'
 import { formatDate } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
@@ -9,9 +9,15 @@ import { Badge } from '@/components/ui/badge'
 import { SwipeableCard } from '@/components/SwipeableCard'
 import type { WorkoutEntry } from '@/lib/types'
 
-export function HomePage() {
+interface HomePageProps {
+  theme: 'dark' | 'light'
+  onToggleTheme: () => void
+}
+
+export function HomePage({ theme, onToggleTheme }: HomePageProps) {
   const queryClient = useQueryClient()
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const ThemeIcon = theme === 'dark' ? Sun : Moon
   const { data: workouts = [], isLoading, error } = useQuery({
     queryKey: ['workouts'],
     queryFn: () => fetchWorkouts(),
@@ -113,15 +119,34 @@ export function HomePage() {
             })}
           </p>
         </div>
-        <button
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-          className="text-muted-foreground p-2 -mr-1 mt-0.5 rounded-full transition-colors disabled:opacity-40"
-          style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-          aria-label="Refresh"
-        >
-          <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-        </button>
+        <div className="flex items-center gap-1 mt-0.5 -mr-1">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="text-muted-foreground p-2 rounded-full transition-colors active:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{
+              minWidth: '44px',
+              minHeight: '44px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'var(--surface-subtle)',
+              border: '1px solid var(--border)',
+            }}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          >
+            <ThemeIcon className="h-4.5 w-4.5" />
+          </button>
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="text-muted-foreground p-2 rounded-full transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label="Refresh"
+          >
+            <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          </button>
+        </div>
       </div>
 
       {/* Stats row */}

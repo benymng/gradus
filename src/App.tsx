@@ -51,7 +51,7 @@ export default function App() {
           <main className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>
             <Suspense fallback={null}>
               <Routes>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={<HomePage theme={theme} onToggleTheme={toggleTheme} />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/exercise/:name" element={<ExercisePage />} />
                 <Route path="/add" element={<QuickAddPage />} />
@@ -59,7 +59,7 @@ export default function App() {
               </Routes>
             </Suspense>
           </main>
-          <BottomNav theme={theme} onToggleTheme={toggleTheme} />
+          <BottomNav />
         </div>
       </BrowserRouter>
     </QueryClientProvider>

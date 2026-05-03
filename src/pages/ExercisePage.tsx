@@ -1,16 +1,26 @@
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { AlertCircle, CheckCircle2, ChevronLeft, Plus, Send, X } from 'lucide-react'
 import { fetchWorkouts } from '@/lib/api'
 import { formatDate } from '@/lib/utils'
+import { logWorkoutText } from '@/lib/workoutLog'
 import { CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ProgressChart } from '@/components/ProgressChart'
 
+type AddStatus = 'idle' | 'loading' | 'success' | 'error'
+
 export function ExercisePage() {
   const { name } = useParams<{ name: string }>()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const decodedName = decodeURIComponent(name ?? '')
+  const [showQuickAdd, setShowQuickAdd] = useState(false)
+  const [quickAddText, setQuickAddText] = useState('')
+  const [addStatus, setAddStatus] = useState<AddStatus>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
+  const quickAddRef = useRef<HTMLInputElement>(null)
 
   const { data: workouts = [] } = useQuery({
     queryKey: ['workouts'],
@@ -26,6 +36,46 @@ export function ExercisePage() {
     })
 
   const latest = entries[0]
+  const isAdding = addStatus === 'loading'
+  const isSuccess = addStatus === 'success'
+  const isError = addStatus === 'error'
+
+  useEffect(() => {
+    if (showQuickAdd) quickAddRef.current?.focus()
+  }, [showQuickAdd])
+
+  async function handleQuickAdd() {
+    const trimmed = quickAddText.trim()
+    if (!trimmed || isAdding) return
+
+    setAddStatus('loading')
+    setErrorMsg('')
+
+    try {
+      await logWorkoutText(`${decodedName} ${trimmed}`)
+      setAddStatus('success')
+      setQuickAddText('')
+      await queryClient.invalidateQueries({ queryKey: ['workouts'] })
+      setTimeout(() => setAddStatus('idle'), 3000)
+    } catch (err) {
+      setAddStatus('error')
+      setErrorMsg(err instanceof Error ? err.message : 'Something went wrong')
+      setTimeout(() => setAddStatus('idle'), 4000)
+    }
+  }
+
+  function handleQuickAddKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      handleQuickAdd()
+    }
+
+    if (e.key === 'Escape') {
+      setShowQuickAdd(false)
+      setQuickAddText('')
+      setAddStatus('idle')
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4 px-4 pt-3 pb-6 max-w-lg mx-auto w-full page-enter">
@@ -45,7 +95,82 @@ export function ExercisePage() {
         >
           {decodedName}
         </h1>
+        <button
+          onClick={() => setShowQuickAdd((open) => !open)}
+          className="flex items-center justify-center rounded-xl transition-colors"
+          style={{
+            minWidth: '44px',
+            minHeight: '44px',
+            background: showQuickAdd ? 'var(--primary-soft)' : 'transparent',
+            color: showQuickAdd ? 'var(--primary-strong)' : 'var(--muted-foreground)',
+          }}
+          aria-label={showQuickAdd ? 'Close quick add' : `Quick add ${decodedName}`}
+        >
+          {showQuickAdd ? <X className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+        </button>
       </div>
+
+      {showQuickAdd && (
+        <div className="flex flex-col gap-2">
+          <div
+            className="flex items-center gap-2 rounded-xl px-3 py-2"
+            style={{
+              background: 'var(--surface)',
+              border: `1.5px solid ${isError ? 'var(--danger-border)' : isSuccess ? 'var(--success-border)' : 'var(--input)'}`,
+              boxShadow: isError
+                ? '0 0 0 3px var(--danger-soft)'
+                : isSuccess
+                ? '0 0 0 3px var(--success-soft)'
+                : 'none',
+            }}
+          >
+            <input
+              ref={quickAddRef}
+              value={quickAddText}
+              onChange={(e) => {
+                setQuickAddText(e.target.value)
+                if (addStatus !== 'idle') setAddStatus('idle')
+              }}
+              onKeyDown={handleQuickAddKeyDown}
+              placeholder="135 lbs 8 reps"
+              disabled={isAdding || isSuccess}
+              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/50"
+              style={{ fontFamily: "'Barlow', sans-serif" }}
+            />
+            <button
+              onClick={handleQuickAdd}
+              disabled={!quickAddText.trim() || isAdding || isSuccess}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all active:scale-[0.96] disabled:opacity-40"
+              style={{
+                background: isSuccess ? 'var(--success-soft)' : 'var(--primary)',
+                color: isSuccess ? 'var(--success)' : 'var(--primary-foreground)',
+                boxShadow: !isSuccess && quickAddText.trim() ? 'var(--button-shadow)' : 'none',
+              }}
+              aria-label={`Log ${decodedName}`}
+            >
+              {isAdding ? (
+                <div
+                  className="h-4 w-4 rounded-full border-2 border-t-transparent animate-spin"
+                  style={{ borderColor: 'var(--primary-foreground)', borderTopColor: 'transparent' }}
+                />
+              ) : isSuccess ? (
+                <CheckCircle2 className="h-4 w-4" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+          {isError && (
+            <div
+              className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm"
+              style={{ background: 'var(--danger-soft)', color: 'var(--danger-fg)', border: '1px solid var(--danger-border)' }}
+            >
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              {errorMsg || 'Failed to log workout. Try again.'}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Latest workout hero card */}
       {latest && (

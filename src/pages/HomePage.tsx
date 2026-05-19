@@ -6,6 +6,7 @@ import { fetchWorkouts, deleteWorkout } from '@/lib/api'
 import { formatDate } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { LocationBadge } from '@/components/LocationBadge'
 import { SwipeableCard } from '@/components/SwipeableCard'
 import type { WorkoutEntry } from '@/lib/types'
 
@@ -204,7 +205,14 @@ export function HomePage({ theme, onToggleTheme }: HomePageProps) {
                         }}
                       >
                         <div className="min-w-0 flex-1 py-3">
-                          <p className="font-medium text-sm truncate leading-tight">{entry.name}</p>
+                          <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+                            <p className="min-w-[7rem] max-w-full flex-1 font-medium text-sm truncate leading-tight">
+                              {entry.name}
+                            </p>
+                            {entry.location && (
+                              <LocationBadge location={entry.location} className="shrink-0 max-w-[8.5rem]" />
+                            )}
+                          </div>
                           {entry.notes && (
                             <p className="text-xs text-muted-foreground mt-0.5 truncate">
                               {entry.notes}

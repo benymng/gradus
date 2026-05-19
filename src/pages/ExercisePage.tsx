@@ -7,9 +7,11 @@ import { formatDate } from '@/lib/utils'
 import { logWorkoutText } from '@/lib/workoutLog'
 import { CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { LocationBadge } from '@/components/LocationBadge'
 import { ProgressChart } from '@/components/ProgressChart'
 
 type AddStatus = 'idle' | 'loading' | 'success' | 'error'
+const UNTAGGED_LOCATION = '__untagged__'
 
 export function ExercisePage() {
   const { name } = useParams<{ name: string }>()
@@ -20,6 +22,7 @@ export function ExercisePage() {
   const [quickAddText, setQuickAddText] = useState('')
   const [addStatus, setAddStatus] = useState<AddStatus>('idle')
   const [errorMsg, setErrorMsg] = useState('')
+  const [selectedLocation, setSelectedLocation] = useState('all')
   const quickAddRef = useRef<HTMLInputElement>(null)
 
   const { data: workouts = [] } = useQuery({
@@ -27,7 +30,7 @@ export function ExercisePage() {
     queryFn: () => fetchWorkouts(),
   })
 
-  const entries = workouts
+  const allEntries = workouts
     .filter((w) => w.name.toLowerCase() === decodedName.toLowerCase())
     .sort((a, b) => {
       if (!a.date) return 1
@@ -35,6 +38,24 @@ export function ExercisePage() {
       return new Date(b.date).getTime() - new Date(a.date).getTime()
     })
 
+  const locationOptions = Array.from(
+    new Set(
+      allEntries
+        .map((entry) => entry.location?.trim())
+        .filter((location): location is string => Boolean(location)),
+    ),
+  ).sort((a, b) => a.localeCompare(b))
+  const hasUntaggedEntries = allEntries.some((entry) => !entry.location?.trim())
+  const hasLocationFilters = locationOptions.length + (hasUntaggedEntries ? 1 : 0) > 1
+  const activeLocation = selectedLocation === 'all' || selectedLocation === UNTAGGED_LOCATION || locationOptions.includes(selectedLocation)
+    ? selectedLocation
+    : 'all'
+  const entries = activeLocation === 'all'
+    ? allEntries
+    : activeLocation === UNTAGGED_LOCATION
+    ? allEntries.filter((entry) => !entry.location?.trim())
+    : allEntries.filter((entry) => entry.location?.trim() === activeLocation)
+  const activeLocationLabel = activeLocation === UNTAGGED_LOCATION ? 'Untagged' : activeLocation
   const latest = entries[0]
   const isAdding = addStatus === 'loading'
   const isSuccess = addStatus === 'success'
@@ -172,6 +193,53 @@ export function ExercisePage() {
         </div>
       )}
 
+      {hasLocationFilters && (
+        <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-4 px-4" style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>
+          <button
+            type="button"
+            onClick={() => setSelectedLocation('all')}
+            className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97]"
+            style={{
+              background: activeLocation === 'all' ? 'var(--primary-soft)' : 'var(--surface-subtle)',
+              color: activeLocation === 'all' ? 'var(--primary-strong)' : 'var(--section-label)',
+              border: `1px solid ${activeLocation === 'all' ? 'var(--primary-border)' : 'var(--surface-active)'}`,
+            }}
+          >
+            All
+          </button>
+          {hasUntaggedEntries && (
+            <button
+              type="button"
+              onClick={() => setSelectedLocation(UNTAGGED_LOCATION)}
+              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97]"
+              style={{
+                background: activeLocation === UNTAGGED_LOCATION ? 'var(--primary-soft)' : 'var(--surface-subtle)',
+                color: activeLocation === UNTAGGED_LOCATION ? 'var(--primary-strong)' : 'var(--section-label)',
+                border: `1px solid ${activeLocation === UNTAGGED_LOCATION ? 'var(--primary-border)' : 'var(--surface-active)'}`,
+              }}
+            >
+              Untagged
+            </button>
+          )}
+          {locationOptions.map((location) => (
+            <button
+              key={location}
+              type="button"
+              onClick={() => setSelectedLocation(location)}
+              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] max-w-[180px] truncate"
+              title={location}
+              style={{
+                background: activeLocation === location ? 'var(--primary-soft)' : 'var(--surface-subtle)',
+                color: activeLocation === location ? 'var(--primary-strong)' : 'var(--section-label)',
+                border: `1px solid ${activeLocation === location ? 'var(--primary-border)' : 'var(--surface-active)'}`,
+              }}
+            >
+              {location}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Latest workout hero card */}
       {latest && (
         <div
@@ -188,12 +256,15 @@ export function ExercisePage() {
               background: 'var(--hero-glow)',
             }}
           />
-          <p
-            className="text-xs font-bold uppercase tracking-widest mb-4 relative"
-            style={{ color: 'var(--primary-strong)', letterSpacing: '0.12em' }}
-          >
-            Last Workout
-          </p>
+          <div className="flex items-center justify-between gap-3 mb-4 relative">
+            <p
+              className="text-xs font-bold uppercase tracking-widest"
+              style={{ color: 'var(--primary-strong)', letterSpacing: '0.12em' }}
+            >
+              Last Workout
+            </p>
+            {latest.location && <LocationBadge location={latest.location} className="max-w-[45%]" />}
+          </div>
           <div className="flex items-end gap-5 relative">
             {latest.weight !== null && (
               <div>
@@ -269,7 +340,7 @@ export function ExercisePage() {
               className="text-xs font-bold uppercase tracking-widest"
               style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
             >
-              Weight Over Time
+              {activeLocation === 'all' ? 'Weight Over Time' : `${activeLocationLabel} Weight`}
             </CardTitle>
           </CardHeader>
           <div className="pr-2 pb-3 pl-1">
@@ -297,10 +368,15 @@ export function ExercisePage() {
                 minHeight: '52px',
               }}
             >
-              <div className="min-w-0 py-3">
+              <div className="min-w-0 flex-1 py-3">
                 <p className="text-sm font-medium leading-tight">{formatDate(entry.date)}</p>
                 {entry.notes && (
                   <p className="text-xs text-muted-foreground mt-0.5 truncate">{entry.notes}</p>
+                )}
+                {entry.location && (
+                  <div className="mt-1">
+                    <LocationBadge location={entry.location} className="max-w-full" />
+                  </div>
                 )}
               </div>
               <div className="flex items-center gap-2 ml-3 shrink-0">

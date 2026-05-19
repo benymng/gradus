@@ -2,6 +2,36 @@ import { Client } from '@notionhq/client'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import type { PageObjectResponse } from '@notionhq/client/build/src/api-endpoints.js'
 
+type NotionProperty = PageObjectResponse['properties'][string]
+
+function getLocation(props: PageObjectResponse['properties']) {
+  const prop = props.Location ?? props.location
+  if (!prop) return null
+
+  return getPropertyText(prop)
+}
+
+function getPropertyText(prop: NotionProperty) {
+  switch (prop.type) {
+    case 'rich_text':
+      return prop.rich_text.map((text) => text.plain_text).join('').trim() || null
+    case 'select':
+      return prop.select?.name ?? null
+    case 'multi_select':
+      return prop.multi_select.map((option) => option.name).join(', ') || null
+    case 'title':
+      return prop.title.map((text) => text.plain_text).join('').trim() || null
+    case 'url':
+      return prop.url?.trim() || null
+    case 'email':
+      return prop.email?.trim() || null
+    case 'phone_number':
+      return prop.phone_number?.trim() || null
+    default:
+      return null
+  }
+}
+
 export default async function handler(_req: VercelRequest, res: VercelResponse) {
   const token = process.env.NOTION_TOKEN
   const databaseId = process.env.NOTION_DATABASE_ID ?? '347f5a925c3a807193b4ce2e67218b59'
@@ -43,6 +73,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
           props.Volume?.type === 'formula' && props.Volume.formula.type === 'number'
             ? props.Volume.formula.number
             : null,
+        location: getLocation(props),
         notes:
           props.Notes?.type === 'rich_text' ? (props.Notes.rich_text[0]?.plain_text ?? null) : null,
       }

@@ -42,12 +42,21 @@ export function getExerciseSummaries(entries: WorkoutEntry[]): ExerciseSummary[]
         return new Date(b.date).getTime() - new Date(a.date).getTime()
       })
       const last = sorted[0]
+      const locations = Array.from(
+        new Set(
+          group
+            .map((entry) => entry.location?.trim())
+            .filter((location): location is string => Boolean(location)),
+        ),
+      ).sort((a, b) => a.localeCompare(b))
+
       return {
         name: last.name,
         lastDate: last.date,
         lastWeight: last.weight,
         lastReps: last.reps,
         unit: last.unit,
+        locations,
         totalSets: group.length,
       }
     })

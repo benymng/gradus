@@ -5,6 +5,7 @@ import { Search, ChevronRight } from 'lucide-react'
 import { fetchWorkouts } from '@/lib/api'
 import { getExerciseSummaries, formatDate } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
+import { LocationBadge } from '@/components/LocationBadge'
 
 export function SearchPage() {
   const [query, setQuery] = useState('')
@@ -105,6 +106,26 @@ export function SearchPage() {
                         ? `${summary.lastReps} ${summary.lastReps === 1 ? 'rep' : 'reps'}`
                         : 'No reps'}
                     </p>
+                    {summary.locations.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {summary.locations.slice(0, 2).map((location) => (
+                          <LocationBadge key={location} location={location} className="max-w-[120px]" />
+                        ))}
+                        {summary.locations.length > 2 && (
+                          <Badge
+                            className="text-xs font-semibold"
+                            style={{
+                              background: 'var(--surface-subtle)',
+                              color: 'var(--section-label)',
+                              border: '1px solid var(--surface-active)',
+                              padding: '1px 7px',
+                            }}
+                          >
+                            +{summary.locations.length - 2}
+                          </Badge>
+                        )}
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-2 ml-3 shrink-0">
                     {summary.lastWeight !== null && (

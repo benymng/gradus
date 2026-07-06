@@ -45,7 +45,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <div
-          className="flex flex-col bg-background text-foreground"
+          className="flex flex-col text-foreground"
           style={{ height: '100vh', paddingTop: 'env(safe-area-inset-top)' }}
         >
           <main className="flex-1 overflow-y-auto" style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}>

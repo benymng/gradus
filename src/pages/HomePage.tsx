@@ -4,8 +4,8 @@ import { Link } from 'react-router-dom'
 import { Dumbbell, TrendingUp, Flame, RefreshCw, ChevronRight, Moon, Sun } from 'lucide-react'
 import { fetchWorkouts, deleteWorkout } from '@/lib/api'
 import { formatDate } from '@/lib/utils'
+import { makeLocationColor } from '@/lib/locationColors'
 import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { LocationBadge } from '@/components/LocationBadge'
 import { SwipeableCard } from '@/components/SwipeableCard'
 import type { WorkoutEntry } from '@/lib/types'
@@ -40,6 +40,8 @@ export function HomePage({ theme, onToggleTheme }: HomePageProps) {
       old ? old.filter((w) => w.id !== id) : old,
     )
   }
+
+  const colorFor = makeLocationColor(workouts)
 
   const sevenDaysAgo = new Date()
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
@@ -210,7 +212,11 @@ export function HomePage({ theme, onToggleTheme }: HomePageProps) {
                               {entry.name}
                             </p>
                             {entry.location && (
-                              <LocationBadge location={entry.location} className="shrink-0 max-w-[8.5rem]" />
+                              <LocationBadge
+                                location={entry.location}
+                                color={colorFor(entry.location)}
+                                className="shrink-0 max-w-[8.5rem]"
+                              />
                             )}
                           </div>
                           {entry.notes && (
@@ -219,31 +225,22 @@ export function HomePage({ theme, onToggleTheme }: HomePageProps) {
                             </p>
                           )}
                         </div>
-                        <div className="flex items-center gap-2 ml-3 shrink-0">
-                          {entry.weight !== null && (
-                            <span
-                              className="font-bold text-base"
-                              style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
-                            >
-                              {entry.weight}
+                        <div className="flex items-center gap-1.5 ml-3 shrink-0">
+                          <span className="flex items-baseline gap-1.5">
+                            {entry.weight !== null && (
+                              <span
+                                className="font-bold text-lg"
+                                style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
+                              >
+                                {entry.weight}
+                              </span>
+                            )}
+                            <span className="text-xs text-muted-foreground">
+                              {[entry.unit, entry.reps !== null ? `× ${entry.reps}` : null]
+                                .filter(Boolean)
+                                .join(' ')}
                             </span>
-                          )}
-                          {entry.unit && (
-                            <Badge
-                              className="text-xs font-semibold"
-                              style={{
-                                background: 'var(--primary-soft)',
-                                color: 'var(--primary-strong)',
-                                border: '1px solid var(--primary-border)',
-                                padding: '1px 7px',
-                              }}
-                            >
-                              {entry.unit}
-                            </Badge>
-                          )}
-                          {entry.reps !== null && (
-                            <span className="text-xs text-muted-foreground">×{entry.reps}</span>
-                          )}
+                          </span>
                           <ChevronRight className="h-3.5 w-3.5 text-muted-foreground opacity-40" />
                         </div>
                       </div>

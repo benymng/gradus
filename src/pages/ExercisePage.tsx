@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, CheckCircle2, ChevronLeft, Plus, Send, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronLeft, Minus, Plus, X } from 'lucide-react'
 import { fetchWorkouts } from '@/lib/api'
 import { formatDate } from '@/lib/utils'
 import { logWorkoutText } from '@/lib/workoutLog'
+import { makeLocationColor } from '@/lib/locationColors'
 import { CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { LocationBadge } from '@/components/LocationBadge'
 import { ProgressChart } from '@/components/ProgressChart'
+import type { WorkoutEntry } from '@/lib/types'
 
 type AddStatus = 'idle' | 'loading' | 'success' | 'error'
 const UNTAGGED_LOCATION = '__untagged__'
@@ -18,17 +19,24 @@ export function ExercisePage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const decodedName = decodeURIComponent(name ?? '')
-  const [showQuickAdd, setShowQuickAdd] = useState(false)
-  const [quickAddText, setQuickAddText] = useState('')
+  const [showQuickAdd, setShowQuickAdd] = useState(true)
+  // undefined = untouched, so the composer follows the most recent set
+  const [addLocationInput, setAddLocationInput] = useState<string | null | undefined>(undefined)
+  const [customLocationOpen, setCustomLocationOpen] = useState(false)
+  const [customLocation, setCustomLocation] = useState('')
+  // null = untouched, so weight/reps prefill from the last set at the chosen location
+  const [weightInput, setWeightInput] = useState<string | null>(null)
+  const [repsInput, setRepsInput] = useState<string | null>(null)
   const [addStatus, setAddStatus] = useState<AddStatus>('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [selectedLocation, setSelectedLocation] = useState('all')
-  const quickAddRef = useRef<HTMLInputElement>(null)
 
   const { data: workouts = [] } = useQuery({
     queryKey: ['workouts'],
     queryFn: () => fetchWorkouts(),
   })
+
+  const colorFor = makeLocationColor(workouts)
 
   const allEntries = workouts
     .filter((w) => w.name.toLowerCase() === decodedName.toLowerCase())
@@ -57,44 +65,58 @@ export function ExercisePage() {
     : allEntries.filter((entry) => entry.location?.trim() === activeLocation)
   const activeLocationLabel = activeLocation === UNTAGGED_LOCATION ? 'Untagged' : activeLocation
   const latest = entries[0]
+  const unit = allEntries.find((entry) => entry.unit)?.unit ?? 'lbs'
   const isAdding = addStatus === 'loading'
   const isSuccess = addStatus === 'success'
   const isError = addStatus === 'error'
 
-  useEffect(() => {
-    if (showQuickAdd) quickAddRef.current?.focus()
-  }, [showQuickAdd])
+  // Composer values derive from the last set at the chosen location until edited
+  const addLocation = addLocationInput === undefined
+    ? allEntries[0]?.location?.trim() || null
+    : addLocationInput
+  const prefillEntry = addLocation
+    ? allEntries.find((entry) => entry.location?.trim() === addLocation)
+    : allEntries[0]
+  const weight = weightInput ?? (prefillEntry?.weight != null ? String(prefillEntry.weight) : '')
+  const reps = repsInput ?? (prefillEntry?.reps != null ? String(prefillEntry.reps) : '')
+
+  function selectAddLocation(location: string) {
+    setCustomLocationOpen(false)
+    if (addStatus !== 'idle') setAddStatus('idle')
+    setAddLocationInput(addLocation === location ? null : location)
+    // Re-derive weight/reps from the newly chosen location's last set
+    setWeightInput(null)
+    setRepsInput(null)
+  }
 
   async function handleQuickAdd() {
-    const trimmed = quickAddText.trim()
-    if (!trimmed || isAdding) return
+    const trimmedWeight = weight.trim()
+    if (!trimmedWeight || isAdding) return
+
+    const location = customLocationOpen ? customLocation.trim() : addLocation
+    const parts = [decodedName, `${trimmedWeight} ${unit}`]
+    const repsValue = reps.trim() ? Number.parseInt(reps, 10) : null
+    if (repsValue !== null && Number.isFinite(repsValue)) parts.push(`${repsValue} reps`)
+    if (location) parts.push(`at ${location}`)
 
     setAddStatus('loading')
     setErrorMsg('')
 
     try {
-      await logWorkoutText(`${decodedName} ${trimmed}`)
+      await logWorkoutText(parts.join(' '))
       setAddStatus('success')
-      setQuickAddText('')
-      await queryClient.invalidateQueries({ queryKey: ['workouts'] })
-      setTimeout(() => setAddStatus('idle'), 3000)
+
+      // Show the new set immediately; the real row replaces it on next refresh
+      const optimistic = buildOptimisticEntry(decodedName, trimmedWeight, repsValue, unit, location)
+      queryClient.setQueryData(['workouts'], (old: WorkoutEntry[] | undefined) =>
+        old ? [optimistic, ...old] : [optimistic],
+      )
+
+      setTimeout(() => setAddStatus('idle'), 2500)
     } catch (err) {
       setAddStatus('error')
       setErrorMsg(err instanceof Error ? err.message : 'Something went wrong')
       setTimeout(() => setAddStatus('idle'), 4000)
-    }
-  }
-
-  function handleQuickAddKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      handleQuickAdd()
-    }
-
-    if (e.key === 'Escape') {
-      setShowQuickAdd(false)
-      setQuickAddText('')
-      setAddStatus('idle')
     }
   }
 
@@ -131,56 +153,126 @@ export function ExercisePage() {
         </button>
       </div>
 
+      {/* Set composer */}
       {showQuickAdd && (
-        <div className="flex flex-col gap-2">
-          <div
-            className="flex items-center gap-2 rounded-xl px-3 py-2"
-            style={{
-              background: 'var(--surface)',
-              border: `1.5px solid ${isError ? 'var(--danger-border)' : isSuccess ? 'var(--success-border)' : 'var(--input)'}`,
-              boxShadow: isError
-                ? '0 0 0 3px var(--danger-soft)'
-                : isSuccess
-                ? '0 0 0 3px var(--success-soft)'
-                : 'none',
-            }}
+        <div
+          className="flex flex-col gap-3 rounded-2xl p-4"
+          style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+        >
+          <p
+            className="text-xs font-bold uppercase tracking-widest"
+            style={{ color: 'var(--section-label)', letterSpacing: '0.1em' }}
           >
-            <input
-              ref={quickAddRef}
-              value={quickAddText}
-              onChange={(e) => {
-                setQuickAddText(e.target.value)
+            Log a set
+          </p>
+
+          {/* Location picker */}
+          <div className="flex flex-wrap gap-1.5">
+            {locationOptions.map((location) => {
+              const selected = !customLocationOpen && addLocation === location
+              return (
+                <button
+                  key={location}
+                  type="button"
+                  onClick={() => selectAddLocation(location)}
+                  className="flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold transition-all active:scale-[0.97] max-w-[180px]"
+                  title={location}
+                  style={{
+                    background: selected ? 'var(--primary-soft)' : 'var(--surface-subtle)',
+                    color: selected ? 'var(--primary-strong)' : 'var(--section-label)',
+                    border: `1px solid ${selected ? 'var(--primary-border)' : 'var(--surface-active)'}`,
+                  }}
+                >
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: colorFor(location) }}
+                  />
+                  <span className="truncate">{location}</span>
+                </button>
+              )
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                setCustomLocationOpen((open) => !open)
                 if (addStatus !== 'idle') setAddStatus('idle')
               }}
-              onKeyDown={handleQuickAddKeyDown}
-              placeholder="135 lbs 8 reps"
-              disabled={isAdding || isSuccess}
-              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/50"
-              style={{ fontFamily: "'Barlow', sans-serif" }}
-            />
-            <button
-              onClick={handleQuickAdd}
-              disabled={!quickAddText.trim() || isAdding || isSuccess}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-all active:scale-[0.96] disabled:opacity-40"
+              className="rounded-full px-3 py-2 text-xs font-semibold transition-all active:scale-[0.97]"
               style={{
-                background: isSuccess ? 'var(--success-soft)' : 'var(--primary)',
-                color: isSuccess ? 'var(--success)' : 'var(--primary-foreground)',
-                boxShadow: !isSuccess && quickAddText.trim() ? 'var(--button-shadow)' : 'none',
+                background: customLocationOpen ? 'var(--primary-soft)' : 'var(--surface-subtle)',
+                color: customLocationOpen ? 'var(--primary-strong)' : 'var(--section-label)',
+                border: `1px solid ${customLocationOpen ? 'var(--primary-border)' : 'var(--surface-active)'}`,
               }}
-              aria-label={`Log ${decodedName}`}
             >
-              {isAdding ? (
-                <div
-                  className="h-4 w-4 rounded-full border-2 border-t-transparent animate-spin"
-                  style={{ borderColor: 'var(--primary-foreground)', borderTopColor: 'transparent' }}
-                />
-              ) : isSuccess ? (
-                <CheckCircle2 className="h-4 w-4" />
-              ) : (
-                <Send className="h-4 w-4" />
-              )}
+              {locationOptions.length > 0 ? 'Other…' : 'Add location…'}
             </button>
           </div>
+          {customLocationOpen && (
+            <input
+              value={customLocation}
+              onChange={(e) => setCustomLocation(e.target.value)}
+              placeholder="Location name"
+              autoFocus
+              className="w-full rounded-xl px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground/50"
+              style={{
+                background: 'var(--surface-subtle)',
+                border: '1px solid var(--input)',
+                color: 'inherit',
+                fontFamily: 'inherit',
+              }}
+            />
+          )}
+
+          {/* Weight + reps steppers */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <Stepper
+              label={`Weight (${unit})`}
+              value={weight}
+              onChange={(v) => {
+                setWeightInput(v)
+                if (addStatus !== 'idle') setAddStatus('idle')
+              }}
+              step={2.5}
+              inputMode="decimal"
+            />
+            <Stepper
+              label="Reps"
+              value={reps}
+              onChange={(v) => {
+                setRepsInput(v)
+                if (addStatus !== 'idle') setAddStatus('idle')
+              }}
+              step={1}
+              inputMode="numeric"
+            />
+          </div>
+
+          <button
+            onClick={handleQuickAdd}
+            disabled={!weight.trim() || isAdding || isSuccess}
+            className="flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-40"
+            style={{
+              background: isSuccess ? 'var(--success-soft)' : 'var(--primary)',
+              color: isSuccess ? 'var(--success)' : 'var(--primary-foreground)',
+              border: isSuccess ? '1px solid var(--success-border)' : '1px solid transparent',
+              boxShadow: !isSuccess && weight.trim() ? 'var(--button-shadow)' : 'none',
+              minHeight: '48px',
+            }}
+            aria-label={`Log ${decodedName}`}
+          >
+            {isAdding ? (
+              <div
+                className="h-4 w-4 rounded-full border-2 border-t-transparent animate-spin"
+                style={{ borderColor: 'var(--primary-foreground)', borderTopColor: 'transparent' }}
+              />
+            ) : isSuccess ? (
+              <CheckCircle2 className="h-4 w-4" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
+            {isAdding ? 'Logging…' : isSuccess ? 'Logged!' : 'Log set'}
+          </button>
+
           {isError && (
             <div
               className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm"
@@ -226,7 +318,7 @@ export function ExercisePage() {
               key={location}
               type="button"
               onClick={() => setSelectedLocation(location)}
-              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] max-w-[180px] truncate"
+              className="flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] max-w-[180px]"
               title={location}
               style={{
                 background: activeLocation === location ? 'var(--primary-soft)' : 'var(--surface-subtle)',
@@ -234,7 +326,11 @@ export function ExercisePage() {
                 border: `1px solid ${activeLocation === location ? 'var(--primary-border)' : 'var(--surface-active)'}`,
               }}
             >
-              {location}
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ background: colorFor(location) }}
+              />
+              <span className="truncate">{location}</span>
             </button>
           ))}
         </div>
@@ -263,7 +359,13 @@ export function ExercisePage() {
             >
               Last Workout
             </p>
-            {latest.location && <LocationBadge location={latest.location} className="max-w-[45%]" />}
+            {latest.location && (
+              <LocationBadge
+                location={latest.location}
+                color={colorFor(latest.location)}
+                className="max-w-[45%]"
+              />
+            )}
           </div>
           <div className="flex items-end gap-5 relative">
             {latest.weight !== null && (
@@ -344,7 +446,7 @@ export function ExercisePage() {
             </CardTitle>
           </CardHeader>
           <div className="pr-2 pb-3 pl-1">
-            <ProgressChart entries={entries} metric="weight" />
+            <ProgressChart entries={entries} metric="weight" colorFor={colorFor} />
           </div>
         </div>
       )}
@@ -375,35 +477,28 @@ export function ExercisePage() {
                 )}
                 {entry.location && (
                   <div className="mt-1">
-                    <LocationBadge location={entry.location} className="max-w-full" />
+                    <LocationBadge
+                      location={entry.location}
+                      color={colorFor(entry.location)}
+                      className="max-w-full"
+                    />
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-2 ml-3 shrink-0">
+              <div className="flex items-baseline gap-1.5 ml-3 shrink-0">
                 {entry.weight !== null && (
                   <span
-                    className="font-bold text-base"
+                    className="font-bold text-lg"
                     style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
                   >
                     {entry.weight}
                   </span>
                 )}
-                {entry.unit && (
-                  <Badge
-                    className="text-xs font-semibold"
-                    style={{
-                      background: 'var(--primary-soft)',
-                      color: 'var(--primary-strong)',
-                      border: '1px solid var(--primary-border)',
-                      padding: '1px 7px',
-                    }}
-                  >
-                    {entry.unit}
-                  </Badge>
-                )}
-                {entry.reps !== null && (
-                  <span className="text-xs text-muted-foreground">×{entry.reps}</span>
-                )}
+                <span className="text-xs text-muted-foreground">
+                  {[entry.unit, entry.reps !== null ? `× ${entry.reps}` : null]
+                    .filter(Boolean)
+                    .join(' ')}
+                </span>
               </div>
             </div>
           ))}
@@ -411,6 +506,98 @@ export function ExercisePage() {
             <p className="text-sm text-muted-foreground text-center py-8">No data found.</p>
           )}
         </div>
+      </div>
+    </div>
+  )
+}
+
+function buildOptimisticEntry(
+  name: string,
+  weightText: string,
+  reps: number | null,
+  unit: string,
+  location: string | null | undefined,
+): WorkoutEntry {
+  const weight = Number.parseFloat(weightText)
+  return {
+    id: `local-${Date.now()}`,
+    name,
+    date: new Date().toISOString().slice(0, 10),
+    weight: Number.isFinite(weight) ? weight : null,
+    reps,
+    unit,
+    volume: Number.isFinite(weight) && reps !== null ? weight * reps : null,
+    location: location || null,
+    notes: null,
+  }
+}
+
+function Stepper({
+  label,
+  value,
+  onChange,
+  step,
+  inputMode,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  step: number
+  inputMode: 'decimal' | 'numeric'
+}) {
+  function bump(delta: number) {
+    const current = Number.parseFloat(value)
+    const next = (Number.isFinite(current) ? current : 0) + delta
+    onChange(next <= 0 ? '' : String(Math.round(next * 100) / 100))
+  }
+
+  return (
+    <div
+      className="rounded-xl p-3"
+      style={{ background: 'var(--surface-subtle)', border: '1px solid var(--border)' }}
+    >
+      <p
+        className="text-xs font-semibold uppercase tracking-wider"
+        style={{ color: 'var(--section-label)', letterSpacing: '0.06em' }}
+      >
+        {label}
+      </p>
+      <div className="flex items-center gap-1 mt-1.5">
+        <button
+          type="button"
+          onClick={() => bump(-step)}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all active:scale-[0.94]"
+          style={{ background: 'var(--surface-active)', color: 'var(--foreground)' }}
+          aria-label={`Decrease ${label}`}
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <input
+          value={value}
+          onChange={(e) => {
+            const next = e.target.value.replace(inputMode === 'numeric' ? /[^0-9]/g : /[^0-9.]/g, '')
+            onChange(next)
+          }}
+          inputMode={inputMode}
+          placeholder="0"
+          className="w-full min-w-0 bg-transparent text-center outline-none placeholder:text-muted-foreground/40"
+          style={{
+            fontFamily: "'Barlow Condensed', sans-serif",
+            fontWeight: 700,
+            // Shrink long values like 167.5 so they never clip
+            fontSize: value.length > 4 ? '19px' : value.length > 3 ? '21px' : '24px',
+          }}
+          aria-label={label}
+        />
+        <button
+          type="button"
+          onClick={() => bump(step)}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-all active:scale-[0.94]"
+          style={{ background: 'var(--surface-active)', color: 'var(--foreground)' }}
+          aria-label={`Increase ${label}`}
+        >
+          <Plus className="h-4 w-4" />
+        </button>
       </div>
     </div>
   )

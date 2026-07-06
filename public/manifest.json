@@ -4,8 +4,8 @@
   "description": "Track your fitness progress with Gradus",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080810",
-  "theme_color": "#080810",
+  "background_color": "#15141e",
+  "theme_color": "#15141e",
   "scope": "/",
   "icons": [
     {

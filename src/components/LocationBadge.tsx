@@ -1,12 +1,12 @@
-import { MapPin } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 interface LocationBadgeProps {
   location: string
   className?: string
+  color?: string
 }
 
-export function LocationBadge({ location, className }: LocationBadgeProps) {
+export function LocationBadge({ location, className, color }: LocationBadgeProps) {
   return (
     <Badge
       className={`min-w-0 max-w-full ${className ?? ''}`}
@@ -18,7 +18,10 @@ export function LocationBadge({ location, className }: LocationBadgeProps) {
       }}
       title={location}
     >
-      <MapPin className="h-3 w-3 mr-1" />
+      <span
+        className="mr-1.5 h-2 w-2 shrink-0 rounded-full"
+        style={{ background: color ?? 'var(--subtle-label)' }}
+      />
       <span className="min-w-0 truncate">{location}</span>
     </Badge>
   )

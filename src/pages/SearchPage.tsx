@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Search, ChevronRight } from 'lucide-react'
 import { fetchWorkouts } from '@/lib/api'
 import { getExerciseSummaries, formatDate } from '@/lib/utils'
+import { makeLocationColor } from '@/lib/locationColors'
 import { Badge } from '@/components/ui/badge'
 import { LocationBadge } from '@/components/LocationBadge'
 
@@ -15,6 +16,7 @@ export function SearchPage() {
     queryFn: () => fetchWorkouts(),
   })
 
+  const colorFor = makeLocationColor(workouts)
   const summaries = getExerciseSummaries(workouts)
   const filtered = query
     ? summaries.filter((s) => s.name.toLowerCase().includes(query.toLowerCase()))
@@ -109,7 +111,12 @@ export function SearchPage() {
                     {summary.locations.length > 0 && (
                       <div className="mt-1 flex flex-wrap gap-1">
                         {summary.locations.slice(0, 2).map((location) => (
-                          <LocationBadge key={location} location={location} className="max-w-[120px]" />
+                          <LocationBadge
+                            key={location}
+                            location={location}
+                            color={colorFor(location)}
+                            className="max-w-[120px]"
+                          />
                         ))}
                         {summary.locations.length > 2 && (
                           <Badge
@@ -127,28 +134,20 @@ export function SearchPage() {
                       </div>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 ml-3 shrink-0">
-                    {summary.lastWeight !== null && (
-                      <span
-                        className="font-bold text-xl"
-                        style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
-                      >
-                        {summary.lastWeight}
-                      </span>
-                    )}
-                    {summary.unit && (
-                      <Badge
-                        className="text-xs font-semibold"
-                        style={{
-                          background: 'var(--primary-soft)',
-                          color: 'var(--primary-strong)',
-                          border: '1px solid var(--primary-border)',
-                          padding: '1px 7px',
-                        }}
-                      >
-                        {summary.unit}
-                      </Badge>
-                    )}
+                  <div className="flex items-center gap-1.5 ml-3 shrink-0">
+                    <span className="flex items-baseline gap-1.5">
+                      {summary.lastWeight !== null && (
+                        <span
+                          className="font-bold text-xl"
+                          style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700 }}
+                        >
+                          {summary.lastWeight}
+                        </span>
+                      )}
+                      {summary.unit && (
+                        <span className="text-xs text-muted-foreground">{summary.unit}</span>
+                      )}
+                    </span>
                     <ChevronRight className="h-3.5 w-3.5 text-muted-foreground opacity-40" />
                   </div>
                 </div>

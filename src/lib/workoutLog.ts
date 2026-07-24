@@ -1,7 +1,12 @@
-const WEBHOOK_URL = (import.meta.env.VITE_WEBHOOK_URL as string) ?? 'https://n8n.benjaminng.ca/webhook/workout-log'
+import { getSettings } from './settings'
 
 export async function logWorkoutText(text: string) {
-  const res = await fetch(WEBHOOK_URL, {
+  const { webhookUrl } = getSettings()
+  if (!webhookUrl) {
+    throw new Error('No webhook URL set. Add one in Settings to log workouts.')
+  }
+
+  const res = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text: text.trim() }),

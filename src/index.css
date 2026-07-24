@@ -275,3 +275,87 @@ body::before {
   position: relative;
   z-index: 1;
 }
+
+/* Setup / Settings page */
+.setup-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--input);
+  border-radius: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.95rem;
+  color: var(--foreground);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-family: 'Barlow', sans-serif;
+}
+
+.setup-input::placeholder {
+  color: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+}
+
+.setup-input:focus {
+  border-color: var(--primary-border);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.setup-list {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--muted-foreground);
+}
+
+.setup-list > li {
+  position: relative;
+  padding-left: 1rem;
+}
+
+.setup-list > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--primary-strong);
+}
+
+ol.setup-list {
+  counter-reset: setup-step;
+}
+
+ol.setup-list > li {
+  padding-left: 1.4rem;
+}
+
+ol.setup-list > li::before {
+  counter-increment: setup-step;
+  content: counter(setup-step);
+  top: 0;
+  width: auto;
+  height: auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--primary-strong);
+  background: none;
+}
+
+.setup-p {
+  color: var(--muted-foreground);
+  margin: 0 0 0.5rem;
+}
+
+.setup-list code,
+.setup-p code {
+  font-family: monospace;
+  font-size: 0.85em;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  padding: 0.05rem 0.3rem;
+}

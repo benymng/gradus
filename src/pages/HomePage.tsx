@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Dumbbell, TrendingUp, Flame, RefreshCw, ChevronRight, Moon, Sun } from 'lucide-react'
+import { Dumbbell, TrendingUp, Flame, RefreshCw, ChevronRight, Moon, Sun, Settings } from 'lucide-react'
 import { fetchWorkouts, deleteWorkout } from '@/lib/api'
 import { formatDate } from '@/lib/utils'
 import { makeLocationColor } from '@/lib/locationColors'
@@ -96,7 +96,11 @@ export function HomePage({ theme, onToggleTheme }: HomePageProps) {
         <Card className="p-6 text-center w-full max-w-sm" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-soft)' }}>
           <p className="text-sm font-semibold mb-1" style={{ color: 'var(--danger-fg)' }}>Connection error</p>
           <p className="text-xs text-muted-foreground">
-            Check your Notion API token and database ID in Vercel environment variables.
+            Check your Notion token and database ID in{' '}
+            <Link to="/settings" className="font-semibold underline underline-offset-2" style={{ color: 'var(--danger-fg)' }}>
+              Settings
+            </Link>
+            , and make sure the database is shared with your integration.
           </p>
         </Card>
       </div>
@@ -149,6 +153,14 @@ export function HomePage({ theme, onToggleTheme }: HomePageProps) {
           >
             <RefreshCw className={`h-4.5 w-4.5 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
+          <Link
+            to="/settings"
+            className="text-muted-foreground p-2 rounded-full transition-colors active:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label="Settings"
+          >
+            <Settings className="h-4.5 w-4.5" />
+          </Link>
         </div>
       </div>
 

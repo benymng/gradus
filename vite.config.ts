@@ -75,6 +75,7 @@ export default defineConfig({
             if (workoutIdMatch) {
               const vercelReq = {
                 method: req.method,
+                headers: req.headers,
                 query: { id: workoutIdMatch[1] },
               } as any;
               const { default: handler } = await server.ssrLoadModule('/api/workouts/[id].ts');

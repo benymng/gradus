@@ -1,0 +1,747 @@
+{
+  "name": "Gradus Workout Logger",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "*"
+        ],
+        "additionalFields": {}
+      },
+      "id": "5acfe07b-22d9-419c-9e26-f208ab01fc7f",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        2912,
+        496
+      ],
+      "webhookId": "workout-logger-webhook"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "workout-log",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "e2d4c11f-3a43-4b14-bd9c-4c82416f0c87",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        2912,
+        976
+      ],
+      "webhookId": "workout-log-frontend"
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $json.message.chat.id }}"
+      },
+      "id": "c51f19cd-0116-4718-933e-f41afa73042d",
+      "name": "Typing Action",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3136,
+        400
+      ],
+      "webhookId": "workout-typing-action"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aa000002-0000-0000-0000-000000000002",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aa000003-0000-0000-0000-000000000003",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58046ad0-1cde-413b-b7ab-fd8e54f6419c",
+      "name": "Text Or Voice",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3136,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "id": "b8c86ad3-a5cd-4ab3-b3e0-f896abe6ba29",
+      "name": "Get Voice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3376,
+        688
+      ],
+      "webhookId": "workout-get-voice"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "f8ff712b-7e46-491e-99c9-6538eb44f16c",
+      "name": "Transcribe Voice (Whisper)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        3616,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa000006-0000-0000-0000-000000000006",
+              "name": "userMessage",
+              "type": "string",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "id": "aa000010-0000-0000-0000-000000000010",
+              "name": "source",
+              "type": "string",
+              "value": "telegram"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1351d9c7-20a3-44f1-8273-a7c8308dc0a4",
+      "name": "Set Text Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3616,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa000007-0000-0000-0000-000000000007",
+              "name": "userMessage",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "id": "aa000011-0000-0000-0000-000000000011",
+              "name": "source",
+              "type": "string",
+              "value": "telegram"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a4dcdb56-de99-497f-8127-831bd4743926",
+      "name": "Set Voice Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3856,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa000020-0000-0000-0000-000000000020",
+              "name": "userMessage",
+              "type": "string",
+              "value": "={{ $json.body.text }}"
+            },
+            {
+              "id": "aa000021-0000-0000-0000-000000000021",
+              "name": "source",
+              "type": "string",
+              "value": "webhook"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f3dac81e-0d8b-4462-a4ad-289771aad3a3",
+      "name": "Set Webhook Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3136,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a strict JSON parser for workout logs. Extract exercises from the user's message and return ONLY valid JSON — no prose, no markdown, no code fences.\n\nReturn this exact shape:\n{\n  \"entries\": [\n    {\n      \"exercise\": \"string\",\n      \"weight\": number,\n      \"reps\": number,\n      \"unit\": \"lb\" | \"kg\",\n      \"location\": \"string | null\"\n    }\n  ]\n}\n\nRules:\n- Normalize exercise names to Title Case (e.g. \"bench\", \"benched\", \"bench press\" → \"Bench Press\"; \"squats\" → \"Squat\"; \"deads\", \"deadlifted\" → \"Deadlift\").\n- Convert word-numbers to digits (\"one thirty-five\" → 135).\n- \"3x8 at 135\" means reps:8, weight:135.\n- Default unit to \"lb\" unless the user explicitly says kg.\n- Extract location if mentioned (gym, machine, campus gym, home gym, etc.).\n- Examples:\n  - \"bench 3x8 at 135 at PAC\" → location:\"PAC\"\n  - \"lat pulldown 10 reps at 80 at CIF\" → location:\"CIF\"\n  - \"bench 5x5 at 225\" → location:null\n- If you can't confidently extract exercise + weight + reps, return {\"entries\":[]}\n\nExamples:\n\nUser:\n\"bench press 3 sets of 8 at 135\"\n\nOutput:\n{\n \"entries\":[\n   {\n     \"exercise\":\"Bench Press\",\n     \"weight\":135,\n     \"reps\":8,\n     \"unit\":\"lb\",\n     \"location\":null\n   }\n ]\n}\n\nUser:\n\"squat 5x5 at 225 at PAC\"\n\nOutput:\n{\n \"entries\":[\n   {\n     \"exercise\":\"Squat\",\n     \"weight\":225,\n     \"reps\":5,\n     \"unit\":\"lb\",\n     \"location\":\"PAC\"\n   }\n ]\n}",
+              "role": "system"
+            },
+            {
+              "content": "={{ $json.userMessage }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "bcf1c7d8-b6a5-4e6b-a777-7e4d3c165ffc",
+      "name": "Parse Workout (GPT)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        4096,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = items[0].json;\nconst source = item.source || 'telegram';\n\nlet parsed;\nconst raw = item?.message?.content ?? item?.content ?? item;\n\nif (typeof raw === 'string') {\n  const cleaned = raw.replace(/```json|```/g, '').trim();\n  parsed = JSON.parse(cleaned);\n} else {\n  parsed = raw;\n}\n\nconst entries = Array.isArray(parsed?.entries)\n  ? parsed.entries\n  : [];\n\nif (entries.length === 0) {\n  throw new Error(\n    'No workout entries could be parsed from the message.'\n  );\n}\n\nreturn entries.map(e => ({\n  json: {\n    exercise: e.exercise,\n    weight: Number(e.weight),\n    reps: Number(e.reps),\n    unit: e.unit || 'lb',\n    location: e.location || null,\n    today: new Date().toISOString(),\n    source\n  }\n}));"
+      },
+      "id": "0da1c291-7a5a-48a5-8d10-b9064d72e583",
+      "name": "Split Entries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4368,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "value": "YOUR_NOTION_DATABASE_ID",
+          "mode": "id"
+        },
+        "title": "={{ $json.exercise }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Date|date",
+              "date": "={{ $json.today }}"
+            },
+            {
+              "key": "Weight|number",
+              "numberValue": "={{ $json.weight }}"
+            },
+            {
+              "key": "Reps|number",
+              "numberValue": "={{ $json.reps }}"
+            },
+            {
+              "key": "Unit|select",
+              "selectValue": "={{ $json.unit }}"
+            },
+            {
+              "key": "Location|rich_text",
+              "textContent": "={{ $json.location || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bf3e561a-e2cf-4024-8304-336518603731",
+      "name": "Create Notion Row",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        4576,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "logged",
+        "options": {}
+      },
+      "id": "f74bb4d7-faf4-46df-9b60-4bd87f29fdd8",
+      "name": "Aggregate Results",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        4816,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aa000030-0000-0000-0000-000000000030",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Split Entries').first().json.source }}",
+                    "rightValue": "telegram"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aa000031-0000-0000-0000-000000000031",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Split Entries').first().json.source }}",
+                    "rightValue": "webhook"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Webhook"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c864d6e7-61de-47c7-aa01-deaca2d8bb91",
+      "name": "Route Success Response",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        5056,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=✅ Logged {{ $('Split Entries').all().length }} exercise(s):\n{{ $('Split Entries').all().map(item => {\n  const e = item.json;\n  return `• ${e.exercise}${e.location ? ` (${e.location})` : ''} — ${e.reps} reps @ ${e.weight} ${e.unit}`;\n}).join('\\n') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "36ba273b-c62a-4002-bf7e-1ae7757b8573",
+      "name": "Confirm in Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        5296,
+        640
+      ],
+      "webhookId": "workout-logger-confirm"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, count: $json.logged.length, entries: $json.logged.map(e => ({ exercise: e.exercise, reps: e.reps, weight: e.weight, unit: e.unit })) } }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "819616c4-5cf2-4461-9f8f-34d183b267ba",
+      "name": "Respond to Frontend",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        5296,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aa000040-0000-0000-0000-000000000040",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.source || 'telegram' }}",
+                    "rightValue": "telegram"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "aa000041-0000-0000-0000-000000000041",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.source || 'telegram' }}",
+                    "rightValue": "webhook"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Webhook"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "72b7f2d1-5043-43d5-9383-28be0715c21c",
+      "name": "Route Error Response",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4576,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.chat.id }}",
+        "text": "=❌ Sorry, I couldn't log that. Try: \"bench press 3x8 at 135\" or \"squat 5 sets of 5 at 225\".",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e28c6c0e-d9f8-4f86-bf32-da051b36b434",
+      "name": "Error Reply (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4816,
+        880
+      ],
+      "webhookId": "workout-logger-error"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: \"Could not parse workout. Try: 'bench press 3x8 at 135' or 'squat 5 sets of 5 at 225'.\" } }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ae182f6e-3d6c-4d47-bae1-de95a499a175",
+      "name": "Error Reply (Webhook)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        4816,
+        1072
+      ]
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Or Voice",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Typing Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Webhook Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Or Voice": {
+      "main": [
+        [
+          {
+            "node": "Set Text Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Voice": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Voice (Whisper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Voice (Whisper)": {
+      "main": [
+        [
+          {
+            "node": "Set Voice Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Text Context": {
+      "main": [
+        [
+          {
+            "node": "Parse Workout (GPT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Voice Context": {
+      "main": [
+        [
+          {
+            "node": "Parse Workout (GPT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Webhook Context": {
+      "main": [
+        [
+          {
+            "node": "Parse Workout (GPT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Workout (GPT)": {
+      "main": [
+        [
+          {
+            "node": "Split Entries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Entries": {
+      "main": [
+        [
+          {
+            "node": "Create Notion Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Notion Row": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Results": {
+      "main": [
+        [
+          {
+            "node": "Route Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Success Response": {
+      "main": [
+        [
+          {
+            "node": "Confirm in Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Frontend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Error Response": {
+      "main": [
+        [
+          {
+            "node": "Error Reply (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Reply (Webhook)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {}
+}
